@@ -1,0 +1,10 @@
+{
+  "name": "樂妍的勇敢大冒險",
+  "short_name": "樂妍冒險",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#BFE8FF",
+  "theme_color": "#8FD3FF",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
