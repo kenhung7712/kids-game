@@ -64,8 +64,8 @@ button { font-family: inherit; border: 0; cursor: pointer; color: inherit; }
 .banner.out { transition: all .45s ease-in; transform: translateX(-50%) translateY(-40cqw) scale(.6); opacity: 0; }
 @keyframes bannerIn { from { transform: translateX(-50%) translateY(-50cqw) rotate(-8deg); } }
 /* 眨眼 */
-.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
-@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+
+
 .actor:not(.deco):not(.bob):not(.wiggle) .sprite { animation: breathe 3s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.015, .985); } }
 /* 角色（billboard 站在地上） */
@@ -255,3 +255,64 @@ button { font-family: inherit; border: 0; cursor: pointer; color: inherit; }
 .map .node:nth-child(odd) { animation-delay: -1.6s; }
 @keyframes islefloat { 50% { transform: translate(-50%, -50%) translateY(-2.5%); } }
 .map .node::after { content: ""; position: absolute; left: 18%; right: 18%; top: 92%; height: 10%; border-radius: 50%; background: radial-gradient(rgba(40,10,40,.3), transparent 70%); z-index: -1; }
+
+/* ---------- 可動角色（手、腳、頭、表情） ---------- */
+.ch { position: relative; }
+.ch .sz { width: 100%; height: auto; display: block; }
+.ch .pp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+/* 表情切換 */
+.ch .e-joy, .ch .e-sleep, .ch .e-cry, .ch .m-joy, .ch .m-o, .ch .m-sleep, .ch .sweat { display: none; }
+.ex-joy .e-open, .f-sleep .e-open, .f-cry .e-open { display: none; }
+.ex-joy .e-joy, .f-sleep .e-sleep, .f-cry .e-cry { display: inline; }
+.ex-joy .m-smile, .ex-oops .m-smile, .f-sleep .m-smile, .f-cry .m-smile, .f-wow .m-smile { display: none; }
+.ex-joy .m-joy, .ex-oops .m-o, .f-cry .m-o, .f-wow .m-o, .f-sleep .m-sleep, .ex-oops .sweat { display: inline; }
+.ex-oops .e-open { transform: scaleY(.75); transform-box: fill-box; transform-origin: center; }
+.ch .e-open { transform-box: fill-box; transform-origin: center; transition: transform .08s; }
+.ch.blinking .e-open { transform: scaleY(.1); }
+/* 說話：嘴巴一開一合 */
+.talking .m-joy { display: inline; animation: talkmouth .28s steps(2) infinite; }
+@keyframes talkmouth { 50% { opacity: 0; } }
+/* 待機 */
+.ch .arm-l { animation: armIdleL 2.6s ease-in-out infinite; }
+.ch .arm-r { animation: armIdleR 2.6s ease-in-out infinite; }
+.ch .head { animation: headIdle 3.6s ease-in-out infinite; }
+.ch .wing-l { animation: flapL 2.2s ease-in-out infinite; }
+.ch .wing-r { animation: flapR 2.2s ease-in-out infinite; }
+.ch .ear-l { animation: earL 2.8s ease-in-out infinite; }
+.ch .ear-r { animation: earR 2.8s ease-in-out infinite; }
+.ch .squish { animation: squish 2.4s ease-in-out infinite; transform-origin: 50% 95%; }
+@keyframes armIdleL { 50% { transform: rotate(6deg); } }
+@keyframes armIdleR { 50% { transform: rotate(-6deg); } }
+@keyframes headIdle { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes flapL { 50% { transform: rotate(-14deg); } }
+@keyframes flapR { 50% { transform: rotate(14deg); } }
+@keyframes earL { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-10deg); } 90% { transform: rotate(4deg); } }
+@keyframes earR { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(10deg); } 80% { transform: rotate(-4deg); } }
+@keyframes squish { 50% { transform: scale(1.035, .965); } }
+/* 走路 */
+.walk .leg-l, .walk .arm-r { animation: swingA .34s ease-in-out infinite alternate; }
+.walk .leg-r, .walk .arm-l { animation: swingB .34s ease-in-out infinite alternate; }
+.walk .ch { animation: walkbob .17s ease-in-out infinite alternate; }
+@keyframes swingA { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+@keyframes swingB { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes walkbob { to { transform: translateY(-3%); } }
+/* 歡呼：雙手舉高 */
+.ex-cheer .arm, .waving .arm-r { z-index: 2; }
+.ex-cheer .arm-l { animation: cheerL .3s ease-in-out infinite alternate; }
+.ex-cheer .arm-r { animation: cheerR .3s ease-in-out infinite alternate; }
+.ex-cheer .wing-l { animation: flapFastL .18s infinite alternate; }
+.ex-cheer .wing-r { animation: flapFastR .18s infinite alternate; }
+.ex-cheer .ear-l, .ex-cheer .ear-r { animation: earL .5s infinite; }
+.ex-cheer .leg-l { animation: swingA .3s infinite alternate; }
+.ex-cheer .ch { animation: hop .3s ease-in-out infinite alternate; }
+@keyframes cheerL { from { transform: rotate(95deg); } to { transform: rotate(125deg); } }
+@keyframes cheerR { from { transform: rotate(-95deg); } to { transform: rotate(-125deg); } }
+@keyframes flapFastL { from { transform: rotate(10deg); } to { transform: rotate(-40deg); } }
+@keyframes flapFastR { from { transform: rotate(-10deg); } to { transform: rotate(40deg); } }
+@keyframes hop { to { transform: translateY(-6%); } }
+/* 揮手 */
+.waving .arm-r { animation: wave .42s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-105deg); } to { transform: rotate(-140deg); } }
+/* 糟糕：頭歪一下 */
+.ex-oops .head { animation: oopsHead .4s ease-in-out 2 alternate; }
+@keyframes oopsHead { to { transform: rotate(-9deg) translateX(-2%); } }

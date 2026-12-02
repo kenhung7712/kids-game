@@ -49,11 +49,19 @@ function actor(st, html, x, d, w, o = {}) {
   return a;
 }
 function place(a, x, d, w) {
+  if (a._x != null && (a._x !== x || a._d !== d) && !a.classList.contains('deco')) emote(a, 'walk', 750);
   if (w != null) a._w = w;
   const sc = 0.55 + 0.5 * d;
   a.style.left = x + '%'; a.style.top = (HZ + d * 55) + '%'; a.style.width = (a._w * sc) + '%'; a.style.zIndex = Math.round(d * 100) + 20;
   a._x = x; a._d = d;
 }
+// 角色動作／表情：walk 走路、ex-joy 開心、ex-cheer 歡呼、ex-oops 糟糕、waving 揮手
+function emote(list, cls, ms = 1400) {
+  [].concat(list).forEach(a => { if (!a) return; const cs = cls.split(' '); a.classList.add(...cs); clearTimeout(a['_t' + cls]); a['_t' + cls] = setTimeout(() => a.classList.remove(...cs), ms); });
+}
+const stageActors = st => [...st.querySelectorAll('.world .actor:not(.deco)')].filter(a => a.querySelector('.ch'));
+const leyanActor = st => { const c = st && st.querySelector('.world .ch-leyan'); return c && c.closest('.actor'); };
+const oops = st => emote(leyanActor(st), 'ex-oops', 1100);
 const setSvg = (a, html) => { a.querySelector('.sprite').innerHTML = html; };
 function anim(a, cls, ms = 650) { a.classList.remove(cls); void a.offsetWidth; a.classList.add(cls); setTimeout(() => a.classList.remove(cls), ms); }
 
@@ -90,9 +98,12 @@ async function talk(st, who, text, o = {}) {
   const t = h('div', 'talk');
   t.innerHTML = `<div class="face">${faceSvg(who)}</div><div class="bubble">${text}</div>`;
   hud(st).appendChild(t);
+  const talkers = [t.querySelector('.ch'), ...st.querySelectorAll('.world .ch-' + who)].filter(Boolean);
+  talkers.forEach(c => c.classList.add('talking'));
   let skip; const sk = new Promise(r => skip = r);
   t.onclick = () => { Voice.stop(); skip(); };
   await Promise.race([Voice.say(o.speak || strip(text), o.lang).then(() => wait(300)), sk]);
+  talkers.forEach(c => c.classList.remove('talking'));
   t.remove(); guard();
 }
 function setPrompt(st, html, speakFn) {
@@ -116,7 +127,7 @@ function askButtons(st, options, correct, o = {}) {
         const ok = Array.isArray(correct) ? correct.includes(op.value) : op.value === correct;
         if (ok) { done = true; Sound.ding(); fxOn(st, b); await wait(250); box.remove(); res(op.value); }
         else {
-          wrongs++; RUN.mistakes++; Sound.wrong(); anim(b, 'no', 450);
+          wrongs++; RUN.mistakes++; oops(st); Sound.wrong(); anim(b, 'no', 450);
           if (o.onWrong) o.onWrong(op); else Voice.say('再試試看！', 'zh', { interrupt: true });
           if (wrongs >= 2) btns.forEach((x, i) => { if (options[i].value === correct) x.classList.add('hint'); });
         }
@@ -144,7 +155,7 @@ const stampPill = () => `<div class="pill stamps"><span class="stampico">棒</sp
 
 async function praise(st, text, lang) {
   stamp(st);
-  if (RUN && RUN.cheer) RUN.cheer.forEach((a, i) => setTimeout(() => anim(a, 'jump'), i * 120));
+  emote(stageActors(st), 'ex-joy ex-cheer', 1500);
   await say(text || pick(PRAISE), lang);
 }
 
@@ -229,7 +240,7 @@ async function enterLevel(i, node) {
   if (app._busy) return; app._busy = true;
   Sound.tap(); S.node = i; save();
   const st = app.querySelector('.stage');
-  st._putMe(i);
+  st._putMe(i); emote(st._me, 'walk', 900);
   Voice.say(L.name, 'zh', { interrupt: true });
   await wait(1100);
   app._busy = false;
@@ -372,7 +383,7 @@ async function numTeachFind(st, n, max) {
   let wrongs = 0;
   await new Promise(res => isl.forEach(a => a.onclick = () => {
     if (a._v === n) { Sound.ding(); fxOn(st, a); anim(a, 'jump'); isl.forEach(b => b.onclick = null); res(); }
-    else { wrongs++; RUN.mistakes++; Sound.wrong(); anim(a, 'shake', 450); Voice.say(`這是 ${a._v}，再找找 ${n}！`, 'zh', { interrupt: true }); if (wrongs >= 2) isl.find(b => b._v === n).classList.add('glow'); }
+    else { wrongs++; RUN.mistakes++; oops(st); Sound.wrong(); anim(a, 'shake', 450); Voice.say(`這是 ${a._v}，再找找 ${n}！`, 'zh', { interrupt: true }); if (wrongs >= 2) isl.find(b => b._v === n).classList.add('glow'); }
   }));
   clearPrompt(st);
   await praise(st, `${pick(PRAISE)}這是 ${n}！`);
@@ -446,7 +457,7 @@ async function levelLetters(st, clears) {
     let wrongs = 0;
     await new Promise(res => bs.forEach(b => b.onclick = () => {
       if (b._v === L) { Sound.pop(); fxOn(st, b, ['🎉', '⭐', emo], 10); b.classList.add('popped'); bs.forEach(x => x.onclick = null); res(); }
-      else { wrongs++; RUN.mistakes++; Sound.wrong(); Voice.say(`This is ${b._v}.`, 'en', { interrupt: true }); b.style.filter = 'brightness(.8)'; setTimeout(() => b.style.filter = '', 400); if (wrongs >= 2) bs.find(x => x._v === L).style.filter = 'drop-shadow(0 0 3cqw #FFE066)'; }
+      else { wrongs++; RUN.mistakes++; oops(st); Sound.wrong(); Voice.say(`This is ${b._v}.`, 'en', { interrupt: true }); b.style.filter = 'brightness(.8)'; setTimeout(() => b.style.filter = '', 400); if (wrongs >= 2) bs.find(x => x._v === L).style.filter = 'drop-shadow(0 0 3cqw #FFE066)'; }
     }));
     clearPrompt(st);
     await praise(st, `Great! ${L}!`, 'en');
@@ -484,7 +495,7 @@ async function levelColors(st, clears) {
           elm.remove(); left--; selected = null;
           if (left === 0) setTimeout(res, 900);
         } else {
-          RUN.mistakes++; Sound.wrong(); anim(basket, 'shake', 450);
+          RUN.mistakes++; oops(st); Sound.wrong(); anim(basket, 'shake', 450);
           Voice.say(`這是${basket._c.zh}的籃子，${t.it[1]}是${t.c.zh}喔`, 'zh', { interrupt: true });
           goHome(elm);
         }
@@ -721,7 +732,7 @@ function screenWardrobe() {
       sl.onclick = () => {
         if (!o) { Sound.wrong(); Voice.say(`${it.name}，${sourceText(id)}`, 'zh', { interrupt: true }); return; }
         S.wear[cat] = valOf(id); S.fresh = S.fresh.filter(x => x !== id); save();
-        Sound.magic(); setSvg(me, leyanSvg()); anim(me, 'jump'); fxOn(st, me, ['✨', '💖'], 6);
+        Sound.magic(); setSvg(me, leyanSvg()); emote(me, 'ex-joy ex-cheer', 1300); fxOn(st, me, ['✨', '💖'], 6);
         Voice.say(`${it.name}，好漂亮！`, 'zh', { interrupt: true }); draw();
       };
       g.appendChild(sl);
@@ -792,14 +803,14 @@ function screenRoom() {
   const st = makeStage('nursery'); app.replaceChildren(st);
   backBar(st, '🏠 我的房間');
   const me = actor(st, leyanSvg({ pose: 'wave' }), 50, .78, 38, { cls: 'bob tappable', tag: `樂妍 Lv${lv()}` });
-  me.onclick = () => { anim(me, 'jump'); Voice.say(`我是樂妍，${LV_TITLES[lv()]}！`, 'zh', { interrupt: true }); };
+  me.onclick = () => { emote(me, 'ex-joy ex-cheer', 1300); Voice.say(`我是樂妍，${LV_TITLES[lv()]}！`, 'zh', { interrupt: true }); };
   const spots = [[18, .5], [82, .5], [28, .22], [72, .22], [50, .08]];
   let k = 0;
   const joined = Object.keys(FRIENDS).filter(f => S.levels[levelOfFriend(f)]);
   joined.forEach(f => {
     const [x, d] = spots[k++], F = FRIENDS[f];
     const a = actor(st, F.svg(), x, d, F.w, { cls: 'bob tappable', tag: `${F.name} Lv${clearsOf(levelOfFriend(f))}` });
-    a.onclick = () => { anim(a, 'jump'); Sound.pop(); Voice.say(F.line, 'zh', { interrupt: true }); };
+    a.onclick = () => { emote(a, 'ex-joy ex-cheer', 1300); Sound.pop(); Voice.say(F.line, 'zh', { interrupt: true }); };
   });
   const toys = Object.keys(ITEMS).filter(id => ITEMS[id].cat === 'toy' && owns(id));
   const tspots = [[10, .9], [90, .9], [8, .66], [92, .66], [40, .36], [60, .36], [6, .3], [94, .3], [40, .05], [60, .05]];
@@ -903,4 +914,6 @@ function parentMenu() {
 document.body.insertAdjacentHTML('afterbegin', Art.globalDefs());
 Voice.init();
 Parallax.init();
+// 隨機眨眼
+setInterval(() => { const all = document.querySelectorAll('.ch'); if (!all.length) return; const c = all[Math.floor(Math.random() * all.length)]; c.classList.add('blinking'); setTimeout(() => c.classList.remove('blinking'), 160); }, 500);
 screenTitle();
