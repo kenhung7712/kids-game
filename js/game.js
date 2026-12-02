@@ -36,7 +36,7 @@ const LEVELS = [
   { id: 'potty', name: '小豬上廁所', guide: 'pig', theme: 'bathroom', isl: ['#BFE2F2', '#7FAFC8'], run: levelPotty, items: ['bunny'] },
   { id: 'pacifier', name: '嘴嘴說再見', guide: 'zuizui', theme: 'nursery', isl: ['#FFE08A', '#C9A24A'], run: levelPacifier, items: ['crown', 'pajama_star'] },
 ];
-const unlocked = i => i === 0 || S.unlockAll || clearsOf(LEVELS[i - 1].id) > 0;
+const unlocked = i => true; // 所有關卡都可以自由選、重複玩
 
 // ---------- 2.5D 舞台 ----------
 const HZ = 40; // 地平線（場景見 scene.js）
@@ -220,7 +220,7 @@ function screenMap(focus) {
   dock.querySelectorAll('button').forEach(b => b.onclick = () => { Sound.tap(); fns[+b.dataset.i](); });
   st.appendChild(dock);
 
-  if (!S.seenMap) { S.seenMap = 1; save(); Voice.say('點一下小島，開始闖關！'); }
+  if (!S.seenMap) { S.seenMap = 1; save(); Voice.say('想去哪個小島都可以，點一下就出發！'); }
 }
 
 async function enterLevel(i, node) {
@@ -281,8 +281,8 @@ async function finishLevel(L) {
   if (lv() > oldLv) await modal({ title: '樂妍升級了！', art: leyanSvg({ pose: 'wave' }), text: `Lv${lv()}　${LV_TITLES[lv()]}`, speak: `樂妍升級了！變成 ${LV_TITLES[lv()]}！` });
   if (L.id === 'pacifier' && first) await modal({ title: '給爸爸媽媽', emoji: '📅', text: '每天樂妍沒有用奶嘴，就到「勇敢日曆」貼一張貼紙。貼滿 3、7、14 天有特別禮物！', speak: '樂妍，每天沒有用嘴嘴，就請爸爸媽媽在勇敢日曆貼一張貼紙喔！' });
   const idx = LEVELS.indexOf(L);
-  screenMap(first && idx < LEVELS.length - 1 ? idx + 1 : idx);
-  if (first && idx < LEVELS.length - 1) { S.node = idx + 1; save(); setTimeout(() => Voice.say(`新的關卡打開了：${LEVELS[idx + 1].name}！`), 600); }
+  screenMap(idx);
+  setTimeout(() => Voice.say('想再玩一次，還是去別的小島呢？'), 600);
 }
 
 async function giveItem(id, title = '得到新東西') {
@@ -889,14 +889,12 @@ function parentMenu() {
   const m = h('div', 'parent', `<div class="box"><h3>⚙️ 家長設定</h3>
     <button id="p_snd">${S.mute ? '🔇 聲音：關' : '🔊 聲音：開'}</button>
     <button id="p_give">🎁 送 5 個獎勵章（現實生活表現好時）</button>
-    <button id="p_unlock">${S.unlockAll ? '🔓 已開放全部關卡' : '🔓 開放全部關卡'}</button>
     <button id="p_reset" class="danger">🗑️ 重新開始（清除進度）</button>
     <button id="p_close">關閉</button></div>`);
   app.appendChild(m);
   const $ = id => m.querySelector('#' + id);
   $('p_snd').onclick = () => { S.mute = !S.mute; save(); Voice.stop(); m.remove(); parentMenu(); };
   $('p_give').onclick = () => { m.remove(); screenMap(); stamp(app.querySelector('.stage'), 5); Voice.say('爸爸媽媽送你 5 個獎勵章！'); };
-  $('p_unlock').onclick = () => { S.unlockAll = !S.unlockAll; save(); m.remove(); screenMap(); };
   $('p_reset').onclick = () => { if (confirm('確定要清除所有進度嗎？')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   $('p_close').onclick = () => m.remove();
 }
