@@ -39,15 +39,7 @@ const LEVELS = [
 const unlocked = i => i === 0 || S.unlockAll || clearsOf(LEVELS[i - 1].id) > 0;
 
 // ---------- 2.5D 舞台 ----------
-const HZ = 40;
-function makeStage(theme) {
-  const s = h('div', 'stage ' + (theme || ''));
-  s.innerHTML = '<div class="sky"></div><div class="far"></div><div class="ground"></div><div class="world"></div><div class="hud"></div>';
-  if (!['bathroom', 'nursery', 'night'].includes(theme)) {
-    for (let i = 0; i < 3; i++) { const c = h('div', 'cloudbg', '☁️'); c.style.top = (3 + i * 9) + '%'; c.style.animationDelay = (-i * 14) + 's'; c.style.animationDuration = (36 + i * 8) + 's'; s.querySelector('.sky').appendChild(c); }
-  }
-  return s;
-}
+const HZ = 40; // 地平線（場景見 scene.js）
 const hud = st => st.querySelector('.hud');
 function actor(st, html, x, d, w, o = {}) {
   const a = h('div', 'actor ' + (o.cls || ''));
@@ -174,7 +166,7 @@ function screenTitle() {
   hud(st).appendChild(b);
   st.onclick = async () => {
     st.onclick = null;
-    Sound.init(); Voice.unlock(); Sound.fanfare();
+    Sound.init(); Voice.unlock(); Parallax.ask(); Sound.fanfare();
     Voice.say('樂妍的勇敢大冒險，出發囉！');
     await wait(400);
     screenMap();
@@ -188,9 +180,6 @@ function screenMap(focus) {
   const st = makeStage('mapstage');
   st.classList.add('map');
   app.replaceChildren(st);
-  st.querySelector('.ground').style.top = '20%';
-  st.querySelector('.far').style.top = '8%';
-  st.querySelector('.far').style.height = '12%';
   const world = st.querySelector('.world');
 
   // 小路
@@ -260,7 +249,9 @@ async function startLevel(L) {
   // 隊友在後面幫忙加油
   const team = Object.keys(FRIENDS).filter(k => k !== L.guide && S.levels[levelOfFriend(k)]);
   shuffle(team).slice(0, 2).forEach((k, i) => RUN.cheer.push(actor(st, FRIENDS[k].svg(), i ? 92 : 8, .02, FRIENDS[k].w * .55, { cls: 'bob' })));
+  camIntro(st); banner(st, LEVELS.indexOf(L) + 1, L.name);
   try {
+    await W(1800);
     await L.run(st, clearsOf(L.id));
     await finishLevel(L);
   } catch (e) { if (!(e instanceof Abort)) { console.error(e); screenMap(); } }
@@ -367,9 +358,9 @@ async function levelNumbers(st, clears) {
 async function numTeachFind(st, n, max) {
   const c = numCard(n);
   const card = h('div', 'card', c.html);
-  hud(st).appendChild(card);
+  hud(st).appendChild(card); setFocus(st, true);
   await say(c.speak);
-  await W(500); card.remove();
+  await W(500); card.remove(); setFocus(st, false);
   const opts = nearOptions(n, max);
   const ask = () => Voice.say(`${n} 在哪裡呢？`, 'zh', { interrupt: true });
   setPrompt(st, `找到 <b style="font-size:8cqw">${n}</b>`, ask);
@@ -436,9 +427,9 @@ async function levelLetters(st, clears) {
     progress(st, i, N);
     const L = set[i], [emo, word, zh] = LETTERS[L];
     const card = h('div', 'card', `<div class="big" style="color:${pick(['#FF6B6B', '#4DABF7', '#51CF66', '#9775FA', '#FF922B'])}">${L}<span style="font-size:.55em"> ${L.toLowerCase()}</span></div><div class="pic">${emo}</div><div class="txt">${L} is for ${word}</div><div class="sub">${zh}</div>`);
-    hud(st).appendChild(card);
+    hud(st).appendChild(card); setFocus(st, true);
     await say(`${L}.`, 'en'); await say(`${L} is for ${word}.`, 'en'); await say(zh);
-    await W(300); card.remove();
+    await W(300); card.remove(); setFocus(st, false);
     // 氣球
     const choices = shuffle([L, ...shuffle(seen.filter(x => x !== L)).slice(0, clears === 0 ? 2 : 3)]);
     const ask = () => { Voice.say(`Find ${L}!`, 'en', { interrupt: true }); };
@@ -849,7 +840,8 @@ function screenLearn() {
     if (typeof v === 'number') ({ html, speak } = numCard(v));
     else { const [e, w, zh] = LETTERS[v]; html = `<div class="big">${v}<span style="font-size:.55em"> ${v.toLowerCase()}</span></div><div class="pic">${e}</div><div class="txt">${v} is for ${w}</div><div class="sub">${zh}</div>`; }
     const c = h('div', 'card', html + '<div class="sub">（點一下關閉）</div>'); c.style.zIndex = 900;
-    c.onclick = () => { Voice.stop(); c.remove(); };
+    setFocus(st, true);
+    c.onclick = () => { Voice.stop(); c.remove(); setFocus(st, false); };
     st.appendChild(c);
     if (typeof v === 'number') Voice.say(speak);
     else { await Voice.say(`${v}.`, 'en'); await Voice.say(`${v} is for ${LETTERS[v][1]}.`, 'en'); Voice.say(LETTERS[v][2]); }
@@ -912,4 +904,5 @@ function parentMenu() {
 // ============ 開始 ============
 document.body.insertAdjacentHTML('afterbegin', Art.globalDefs());
 Voice.init();
+Parallax.init();
 screenTitle();

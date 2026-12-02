@@ -6,16 +6,23 @@ const Art = (() => {
   // 2.5D 立體光影濾鏡：讓每個部位像軟軟的黏土公仔
   const P = 'filter="url(#puff)"', P2 = 'filter="url(#puffs)"';
   function globalDefs() {
-    const f = (id, sd, sc) => `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    // Q版卡通渲染（cel shading）：硬邊陰影 + 亮點 + 深色外框
+    const f = (id, sd, sc, ol) => `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceAlpha" stdDeviation="${sd}" result="b"/>
-      <feDiffuseLighting in="b" surfaceScale="${sc}" diffuseConstant="1" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
-      <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="0.85" k2="0.28" result="lit"/>
-      <feSpecularLighting in="b" surfaceScale="${sc}" specularConstant=".75" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
-      <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
-      <feComposite in="lit" in2="s2" operator="arithmetic" k2="1" k3=".5" result="o"/>
-      <feComposite in="o" in2="SourceAlpha" operator="in"/>
+      <feDiffuseLighting in="b" surfaceScale="${sc}" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="42"/></feDiffuseLighting>
+      <feComponentTransfer in="d" result="dq"><feFuncR type="discrete" tableValues=".80 .80 1 1 1"/><feFuncG type="discrete" tableValues=".70 .70 1 1 1"/><feFuncB type="discrete" tableValues=".86 .86 1 1 1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dq" operator="arithmetic" k1="1" result="lit"/>
+      <feSpecularLighting in="b" surfaceScale="${sc}" specularConstant="1.1" specularExponent="26" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="48"/></feSpecularLighting>
+      <feComponentTransfer in="s" result="sq"><feFuncR type="discrete" tableValues="1"/><feFuncG type="discrete" tableValues="1"/><feFuncB type="discrete" tableValues="1"/><feFuncA type="discrete" tableValues="0 0 0 0 0 0 .75"/></feComponentTransfer>
+      <feComposite in="sq" in2="SourceAlpha" operator="in" result="s2"/>
+      <feMerge result="m"><feMergeNode in="lit"/><feMergeNode in="s2"/></feMerge>
+      <feComposite in="m" in2="SourceAlpha" operator="in" result="body"/>
+      <feMorphology in="SourceAlpha" operator="dilate" radius="${ol}" result="dil"/>
+      <feFlood flood-color="#3B2340"/><feComposite in2="dil" operator="in" result="line"/>
+      <feMerge><feMergeNode in="line"/><feMergeNode in="body"/></feMerge>
     </filter>`;
-    return `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${f('puff', 7, 6)}${f('puffs', 3.5, 4)}</defs></svg>`;
+    const g = `<radialGradient id="gIris" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#9A6A48"/><stop offset=".6" stop-color="#4A2E2A"/><stop offset="1" stop-color="#1E1418"/></radialGradient>`;
+    return `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>${f('puff', 9, 9, 2.6)}${f('puffs', 4.5, 6, 2.2)}${g}</defs></svg>`;
   }
 
   // ---------- 樂妍的衣服 ----------
@@ -57,7 +64,9 @@ const Art = (() => {
   function eyes(face, y = 104, lx = 80, rx = 120) {
     if (face === 'sleep') return `<path d="M${lx - 7} ${y} q7 6 14 0 M${rx - 7} ${y} q7 6 14 0" stroke="${HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     if (face === 'cry') return `<path d="M${lx - 7} ${y - 3} l12 4 l-12 4 M${rx + 7} ${y - 3} l-12 4 l12 4" stroke="${HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    return `<ellipse cx="${lx}" cy="${y}" rx="4.8" ry="5.8" fill="${HAIR}"/><ellipse cx="${rx}" cy="${y}" rx="4.8" ry="5.8" fill="${HAIR}"/><circle cx="${lx + 1.6}" cy="${y - 2}" r="1.7" fill="#fff"/><circle cx="${rx + 1.6}" cy="${y - 2}" r="1.7" fill="#fff"/>`;
+    // Q版大眼睛：深色外圈＋棕色虹膜＋兩個亮點，會眨眼
+    const one = (x, side) => `<g class="blink"><ellipse cx="${x}" cy="${y}" rx="7.5" ry="10" fill="#1E1418"/><ellipse cx="${x}" cy="${y + 1.5}" rx="5.6" ry="7.8" fill="url(#gIris)"/><ellipse cx="${x + 2}" cy="${y - 3.5}" rx="3" ry="3.6" fill="#fff"/><circle cx="${x - 2.4}" cy="${y + 4.2}" r="1.5" fill="#fff" opacity=".85"/><path d="M${x + side * 6.5} ${y - 6} l${side * 4} -3" stroke="#1E1418" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    return one(lx, -1) + one(rx, 1);
   }
 
   // ---------- 樂妍 ----------
@@ -120,10 +129,12 @@ const Art = (() => {
       sl = `<ellipse cx="72" cy="160" rx="13" ry="10" fill="${fill}" stroke="${out.trim}" stroke-width="2.5" ${P2}/><ellipse cx="128" cy="160" rx="13" ry="10" fill="${fill}" stroke="${out.trim}" stroke-width="2.5" ${P2}/>`;
     }
     s += arm(70, 162, LH) + arm(130, 162, RH) + sl;
+    s += `<ellipse cx="100" cy="150" rx="22" ry="7" fill="#5A2A40" opacity=".22"/>`;
 
     // 頭
     s += `<circle cx="44" cy="102" r="9" fill="${SKIN}" ${P2}/><circle cx="156" cy="102" r="9" fill="${SKIN}" ${P2}/>`;
     s += `<ellipse cx="100" cy="94" rx="57" ry="56" fill="${SKIN}" ${P}/>`;
+    s += `<path d="M50 74 L150 74 L151 88 Q100 99 49 88Z" fill="#E8977F" opacity=".42"/>`;
     s += eyes(o.face);
     s += `<ellipse cx="68" cy="120" rx="10" ry="6.5" fill="#FF8FA6" opacity=".5"/><ellipse cx="132" cy="120" rx="10" ry="6.5" fill="#FF8FA6" opacity=".5"/>`;
     s += `<path d="M98 113 q2 2 4 0" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>`;

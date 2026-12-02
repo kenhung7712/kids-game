@@ -5,43 +5,69 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 button { font-family: inherit; border: 0; cursor: pointer; color: inherit; }
 
-/* ---------- 2.5D 舞台 ---------- */
-.stage { position: absolute; inset: 0; overflow: hidden; }
-.stage .sky { position: absolute; inset: 0; background: linear-gradient(#8FD3FF, #D7F1FF 45%); }
-.stage .far { position: absolute; left: -10%; right: -10%; top: 26%; height: 18%; }
-.stage .far::before, .stage .far::after { content: ""; position: absolute; bottom: 0; border-radius: 50% 50% 0 0; }
-.stage .far::before { left: 0; width: 70%; height: 100%; background: #9EDB8A; }
-.stage .far::after { right: 0; width: 60%; height: 75%; background: #86CF72; }
-.stage .ground { position: absolute; left: -60%; right: -60%; top: 40%; height: 120%; transform-origin: 50% 0; transform: perspective(380px) rotateX(58deg);
-  background-color: #8FD16A; background-image: linear-gradient(45deg, rgba(255,255,255,.14) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.14) 75%), linear-gradient(45deg, rgba(255,255,255,.14) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.14) 75%);
-  background-size: 90px 90px; background-position: 0 0, 45px 45px; }
+/* ---------- Q版多層景深舞台 ---------- */
+.stage { position: absolute; inset: 0; overflow: hidden; --hz: 40%; background: #8FD3FF; }
+.stage .cam { position: absolute; inset: 0; transform-origin: 50% 75%; }
+.stage.intro .cam { animation: camIn 1.6s cubic-bezier(.2,.8,.3,1); }
+@keyframes camIn { from { transform: scale(1.4) translateY(8%); filter: blur(5px); } 55% { filter: blur(0); } }
+.layer { position: absolute; left: -7%; right: -7%; will-change: transform; }
+.layer.sky { inset: 0; left: 0; right: 0; background: linear-gradient(#5EC2FF, #A8E2FF 30%, #E4F7FF 42%); }
+.layer.far { top: 0; height: calc(var(--hz) + 1px); filter: blur(.7px) saturate(.9); }
+.layer.mid { top: 0; height: calc(var(--hz) + 2%); }
+.layer.far svg, .layer.mid svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.haze { position: absolute; left: 0; right: 0; top: calc(var(--hz) - 6%); height: 12%; background: linear-gradient(transparent, rgba(255,255,255,.45) 50%, transparent); pointer-events: none; }
+.layer.floor { top: 0; bottom: 0; left: 0; right: 0; }
+.stage .ground { position: absolute; left: -60%; right: -60%; top: var(--hz); height: 120%; transform-origin: 50% 0; transform: perspective(380px) rotateX(58deg);
+  background-color: #8BD45E;
+  background-image: radial-gradient(circle at 20% 30%, #FFF6 2px, transparent 3px), radial-gradient(circle at 70% 70%, #FF8FB866 3px, transparent 4px), linear-gradient(45deg, rgba(255,255,255,.12) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.12) 75%), linear-gradient(45deg, rgba(255,255,255,.12) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.12) 75%);
+  background-size: 45px 45px, 70px 70px, 90px 90px, 90px 90px; background-position: 0 0, 10px 20px, 0 0, 45px 45px; }
+.cliff { position: absolute; left: 0; right: 0; bottom: 0; height: 4.5%; background: linear-gradient(#5CB83E 0 22%, #3B2340 22% 26%, #B97A4E 26% 70%, #9A6340 70%); border-top: .6cqw solid #3B2340; }
 .stage .world { position: absolute; inset: 0; }
+.layer.pfx { inset: 0; pointer-events: none; }
+.layer.fg { top: 0; bottom: 0; pointer-events: none; filter: blur(2.6px) brightness(.92); }
+.layer.fg svg { position: absolute; bottom: -2%; width: 38%; }
+.layer.fg .fgl { left: 0; } .layer.fg .fgr { right: 0; }
 .stage .hud { position: absolute; inset: 0; pointer-events: none; }
 .stage .hud > * { pointer-events: auto; }
-.cloudbg { position: absolute; font-size: 12cqw; opacity: .9; animation: drift 40s linear infinite; }
-@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+.stage.focus .layer.far, .stage.focus .layer.mid, .stage.focus .layer.floor { filter: blur(3px) brightness(.95); }
+.layer.far, .layer.mid, .layer.floor { transition: filter .45s; }
+.sun { position: absolute; right: 10%; top: 5%; width: 18cqw; height: 18cqw; border-radius: 50%; background: radial-gradient(#FFF7C2, #FFE066 60%); border: .7cqw solid #3B2340; box-shadow: 0 0 0 3cqw rgba(255,240,150,.35), 0 0 0 6cqw rgba(255,240,150,.18); }
+.skycloud { position: absolute; left: 0; animation: drift linear infinite; }
+@keyframes drift { from { transform: translateX(-60cqw); } to { transform: translateX(130cqw); } }
+.deco { pointer-events: none; }
+.deco.far { filter: blur(.8px) saturate(.85); }
+.pt { position: absolute; line-height: 1; }
+.pt.fall { top: -10%; animation: ptfall linear infinite; }
+.pt.rise { top: 100%; animation: ptrise linear infinite; }
+.pt.float { animation: ptfloat ease-in-out infinite alternate; }
+.pt.glow { width: 2cqw; height: 2cqw; border-radius: 50%; background: #FFF6A0; box-shadow: 0 0 2cqw 1cqw #FFE066; }
+@keyframes ptfall { to { transform: translate(var(--dx), 115cqh) rotate(540deg); } }
+@keyframes ptrise { to { transform: translate(var(--dx), -115cqh); } }
+@keyframes ptfloat { 0% { transform: translate(0, 0); opacity: .4; } 100% { transform: translate(var(--dx), -6cqh); opacity: 1; } }
 
 /* 主題 */
-.stage.castle .sky { background: linear-gradient(#C3B5FF, #F1EBFF 45%); }
-.stage.castle .far::before { background: #B7A6E8; border-radius: 8px 8px 0 0; height: 80%; }
-.stage.castle .far::after { background: #A895E0; border-radius: 8px 8px 0 0; }
-.stage.castle .ground { background-color: #D8CFC4; }
-.stage.garden .sky { background: linear-gradient(#FFD6E8, #FFF6D6 45%); }
-.stage.garden .ground { background-color: #A6E07E; }
-.stage.bathroom .sky { background: linear-gradient(#E6F6FF, #F7FCFF); }
-.stage.bathroom .far::before, .stage.bathroom .far::after { display: none; }
-.stage.bathroom .ground { background-color: #BFE2F2; background-size: 60px 60px; background-position: 0 0, 30px 30px; }
-.stage.bathroom .sky::after { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 10%; background: repeating-linear-gradient(90deg, #D5EEFA 0 40px, #E8F7FF 40px 80px); }
-.stage.nursery .sky { background: linear-gradient(#FFE3EE, #FFF4F8); }
-.stage.nursery .far::before, .stage.nursery .far::after { display: none; }
-.stage.nursery .ground { background-color: #F4D9B8; }
-.stage.night .sky { background: linear-gradient(#1F2A5C, #3B4A8A 45%); transition: background 2s; }
-.stage.night .far::before, .stage.night .far::after { display: none; }
-.stage.night .ground { background-color: #8C6A55; }
-.stage.night.morning .sky { background: linear-gradient(#FFD9A0, #FFF2D6 45%); }
-.stage.night .sky::after { content: "🌙"; position: absolute; right: 8%; top: 6%; font-size: 14cqw; }
-.stage.night.morning .sky::after { content: "☀️"; }
-
+.stage.castle .layer.sky { background: linear-gradient(#B79CFF, #FFC6E0 32%, #FFF0F6 42%); }
+.stage.castle .ground { background-color: #D9D0E8; background-image: linear-gradient(45deg, rgba(120,90,170,.12) 25%, transparent 25%, transparent 75%, rgba(120,90,170,.12) 75%), linear-gradient(45deg, rgba(120,90,170,.12) 25%, transparent 25%, transparent 75%, rgba(120,90,170,.12) 75%); background-size: 80px 80px; background-position: 0 0, 40px 40px; }
+.stage.castle .cliff { background: linear-gradient(#B8A8DA 0 22%, #3B2340 22% 26%, #9A88C2 26%); }
+.stage.garden .layer.sky { background: linear-gradient(#8FD8FF, #FFE0EF 34%, #FFF6DA 42%); }
+.stage.garden .ground { background-color: #96DE68; }
+.stage.indoor .haze { display: none; }
+.stage.bathroom .ground { background-color: #CDEBFA; background-image: linear-gradient(45deg, rgba(80,160,210,.18) 25%, transparent 25%, transparent 75%, rgba(80,160,210,.18) 75%), linear-gradient(45deg, rgba(80,160,210,.18) 25%, transparent 25%, transparent 75%, rgba(80,160,210,.18) 75%); background-size: 60px 60px; background-position: 0 0, 30px 30px; }
+.stage.nursery .ground { background-color: #F2D2AE; background-image: repeating-linear-gradient(90deg, rgba(150,90,50,.14) 0 3px, transparent 3px 70px), radial-gradient(ellipse at 50% 45%, #FFC1D9 0 22%, transparent 23%); background-size: auto, 100% 100%; background-repeat: repeat, no-repeat; }
+.stage.night .ground { background-color: #6E5446; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 3px, transparent 3px 70px), radial-gradient(ellipse at 50% 40%, #8A7BD0 0 20%, transparent 21%); background-size: auto, 100% 100%; background-repeat: repeat, no-repeat; }
+.stage.night .cam::after { content: ""; position: absolute; inset: 0; background: rgba(20,20,70,.25); pointer-events: none; transition: background 2s; }
+.stage.night.morning .cam::after { background: rgba(255,220,150,.25); }
+.stage.night.morning .layer.far { filter: brightness(1.6) saturate(.8); transition: filter 2s; }
+.stage.mapstage .ground { background-color: #8BD45E; }
+.banner { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); display: flex; align-items: center; gap: 3cqw; background: linear-gradient(#FF9EC4, #FF6FA5); color: #fff; font-size: 8cqw; font-weight: 900; padding: 3cqw 7cqw 3cqw 3cqw; border-radius: 99px; border: 1cqw solid #3B2340; box-shadow: 0 2cqw 0 rgba(59,35,64,.35); white-space: nowrap; z-index: 1500; animation: bannerIn .6s cubic-bezier(.2,1.6,.4,1); text-shadow: 0 .6cqw 0 #C2407A; }
+.banner .bn { display: grid; place-items: center; width: 13cqw; height: 13cqw; border-radius: 50%; background: #FFE066; color: #3B2340; border: .8cqw solid #3B2340; text-shadow: none; }
+.banner.out { transition: all .45s ease-in; transform: translateX(-50%) translateY(-40cqw) scale(.6); opacity: 0; }
+@keyframes bannerIn { from { transform: translateX(-50%) translateY(-50cqw) rotate(-8deg); } }
+/* 眨眼 */
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.actor:not(.deco):not(.bob):not(.wiggle) .sprite { animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.015, .985); } }
 /* 角色（billboard 站在地上） */
 .actor { position: absolute; transform: translate(-50%, -100%); transition: left .7s ease, top .7s ease, width .7s ease; }
 .actor .sprite { position: relative; transform-origin: 50% 100%; }
@@ -221,3 +247,11 @@ button { font-family: inherit; border: 0; cursor: pointer; color: inherit; }
 .slot.owned::after { content: "✔"; position: absolute; right: 1.5cqw; top: 1cqw; font-size: 5cqw; color: #2F9E44; }
 .buybar { position: absolute; left: 0; right: 0; top: calc(52% - 17cqw); display: flex; justify-content: flex-end; padding-right: 3cqw; z-index: 450; } .buybar .bigbtn { margin: 0; font-size: 5cqw; padding: 3cqw 5cqw; }
 .toyitem { font-size: 12cqw; text-align: center; cursor: pointer; line-height: 1; }
+/* Q版介面：深色外框 */
+.iconbtn, .pill, .ans, .bigbtn, .dock button, .prompt, .talk .bubble, .card, .reward .box, .tabs button { border: .7cqw solid #3B2340; }
+.talk .bubble::before { left: -3cqw; }
+.actor .shadow { background: radial-gradient(rgba(40,10,40,.38), transparent 70%); }
+.map .node { animation: islefloat 3.2s ease-in-out infinite; }
+.map .node:nth-child(odd) { animation-delay: -1.6s; }
+@keyframes islefloat { 50% { transform: translate(-50%, -50%) translateY(-2.5%); } }
+.map .node::after { content: ""; position: absolute; left: 18%; right: 18%; top: 92%; height: 10%; border-radius: 50%; background: radial-gradient(rgba(40,10,40,.3), transparent 70%); z-index: -1; }
