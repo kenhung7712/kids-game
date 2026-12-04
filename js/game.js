@@ -32,8 +32,12 @@ const todayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d
 const LEVELS = [
   { id: 'numbers', name: '數字森林', guide: 'cloud', theme: '', isl: ['#7ED36B', '#9C6B45'], run: levelNumbers, items: ['explorer', 'starclip'] },
   { id: 'letters', name: 'ABC 城堡', guide: 'owl', theme: 'castle', isl: ['#C9B8FF', '#8E7BC8'], run: levelLetters, items: ['abc_tee', 'boots_yellow'] },
+  { id: 'ocean', name: 'ㄅㄆㄇ海底', guide: 'shark', theme: 'ocean', isl: ['#8FD3FF', '#3E8FC0'], run: levelOcean, items: ['mermaid', 'shell'] },
   { id: 'colors', name: '彩虹花園', guide: 'bunny', theme: 'garden', isl: ['#FFC6DD', '#C98BA5'], run: levelColors, items: ['rainbow', 'balloon'] },
+  { id: 'shapes', name: '形狀積木田', guide: 'xigua', theme: 'farm', isl: ['#9BE07A', '#3FBF4A'], run: levelShapes, items: ['melon', 't_blocks'] },
   { id: 'potty', name: '小豬上廁所', guide: 'pig', theme: 'bathroom', isl: ['#BFE2F2', '#7FAFC8'], run: levelPotty, items: ['bunny'] },
+  { id: 'poop', name: '企鵝寶寶便便', guide: 'penguin', theme: 'bathroom', isl: ['#E6E8EE', '#A9ADB8'], run: levelPoop, items: ['bow_purple', 'teddy'] },
+  { id: 'doctor', name: '鵝鵝看醫生', guide: 'goose', theme: 'clinic', isl: ['#C6EBDF', '#7FBFA8'], run: levelDoctor, items: ['doctor', 'stethoscope'] },
   { id: 'pacifier', name: '嘴嘴說再見', guide: 'zuizui', theme: 'nursery', isl: ['#FFE08A', '#C9A24A'], run: levelPacifier, items: ['crown', 'pajama_star'] },
 ];
 const unlocked = i => true; // 所有關卡都可以自由選、重複玩
@@ -161,6 +165,7 @@ async function praise(st, text, lang) {
 
 function progress(st, i, n) {
   const p = st.querySelector('.progress'); if (!p) return;
+  p.classList.toggle('many', n > 8);
   p.innerHTML = range(1, n).map(k => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
 }
 
@@ -185,13 +190,17 @@ function screenTitle() {
 }
 
 // ============ 畫面：地圖 ============
-const NODES = [[30, 72, 1], [70, 59, .88], [30, 47, .77], [70, 36, .67], [46, 25, .6]];
+// 9 個小島：由下往上（y 是在可捲動內容裡的 %，越上面越遠越小）
+const NODES = [[30, 90, 1], [70, 81, .96], [30, 72, .92], [70, 63, .88], [30, 54, .84], [70, 45, .8], [30, 36, .76], [70, 27, .72], [46, 17, .68]];
 function screenMap(focus) {
   RUN = null; Voice.stop();
   const st = makeStage('mapstage');
   st.classList.add('map');
   app.replaceChildren(st);
-  const world = st.querySelector('.world');
+  // 可以上下捲動的地圖
+  const scroller = h('div', 'mapscroll', '<div class="mapinner"></div>');
+  st.querySelector('.world').appendChild(scroller);
+  const world = scroller.firstChild;
 
   // 小路
   const pts = NODES.map(n => n[0] + ',' + n[1]).join(' ');
@@ -216,6 +225,7 @@ function screenMap(focus) {
   world.appendChild(me);
   const putMe = i => { const [x, y, sc] = NODES[i]; me.style.left = (x + 11 * sc) + '%'; me.style.top = (y + 2) + '%'; me.style.width = (14 * sc * (1 + lv() * .02)) + '%'; };
   putMe(cur); st._putMe = putMe; st._me = me;
+  requestAnimationFrame(() => { scroller.scrollTop = world.offsetHeight * NODES[cur][1] / 100 - scroller.clientHeight * .55; });
 
   // 上方：等級＋獎勵章＋家長
   const tb = h('div', 'topbar');
@@ -267,7 +277,7 @@ async function startLevel(L) {
     await finishLevel(L);
   } catch (e) { if (!(e instanceof Abort)) { console.error(e); screenMap(); } }
 }
-const levelOfFriend = k => ({ cloud: 'numbers', owl: 'letters', bunny: 'colors', pig: 'potty', zuizui: 'pacifier' })[k];
+const levelOfFriend = k => ({ cloud: 'numbers', owl: 'letters', bunny: 'colors', pig: 'potty', zuizui: 'pacifier', shark: 'ocean', xigua: 'shapes', penguin: 'poop', goose: 'doctor' })[k];
 
 async function finishLevel(L) {
   const st = RUN.stage;
@@ -541,7 +551,7 @@ async function levelColors(st, clears) {
 // ============ 關卡 4：小豬上廁所 ============
 async function levelPotty(st, clears) {
   RUN.pigPants = 'diaper'; RUN.fixedStars = 3;
-  const toilet = actor(st, Art.toilet(), 76, .42, 26);
+  const toilet = actor(st, Art.toilet(), 74, .42, 34);
   const pig = actor(st, Art.pig(), 36, .62, 30, { cls: 'wiggle' });
   const me = actor(st, leyanSvg(), 12, .92, 30);
   RUN.cheer.push(me);
@@ -570,11 +580,11 @@ async function levelPotty(st, clears) {
     // 動作
     if (i === 0) place(pig, 60, .5);
     if (i === 1) { RUN.pigPants = 'none'; setSvg(pig, Art.pig({ pants: 'none' })); }
-    if (i === 2) { place(pig, 76, .40); pig.querySelector('.sprite').style.transform = 'translateY(-18%)'; }
+    if (i === 2) await sitOn(st, pig, toilet, { hipFrac: .84, w: 22 });
     if (i === 3) { fxOn(st, toilet, ['💧', '💦'], 8); await say('噓～噓～'); }
     if (i === 4) fxOn(st, pig, ['🧻'], 4);
     if (i === 5) { Sound.flush(); fxOn(st, toilet, ['🌀', '💧', '🫧'], 10); }
-    if (i === 6) { pig.querySelector('.sprite').style.transform = ''; place(pig, 56, .55); RUN.pigPants = 'brief'; setSvg(pig, Art.pig({ pants: 'brief' })); }
+    if (i === 6) { standUp(pig); place(pig, 56, .55, 30); RUN.pigPants = 'brief'; setSvg(pig, Art.pig({ pants: 'brief' })); }
     if (i === 7) fxOn(st, pig, ['🫧', '🧼', '✨'], 10);
     await praise(st, `對！${step.t}！`);
   }
@@ -841,65 +851,79 @@ function screenLearn() {
   st.appendChild(panel);
   let tab = 'num';
   const draw = () => {
-    panel.querySelector('.tabs').innerHTML = [['num', '🔢 數字 1-20'], ['abc', '🔤 ABC']].map(([k, t]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
+    panel.querySelector('.tabs').innerHTML = [['num', '🔢 1-20'], ['abc', '🔤 ABC'], ['zy', 'ㄅㄆㄇ'], ['shape', '🔷 形狀']].map(([k, t]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
     panel.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { Sound.tap(); tab = b.dataset.k; draw(); });
     const g = panel.querySelector('.grid'); g.innerHTML = '';
-    const list = tab === 'num' ? range(1, 20) : Object.keys(LETTERS);
+    const list = tab === 'num' ? range(1, 20) : tab === 'abc' ? Object.keys(LETTERS) : tab === 'zy' ? ZHUYIN.map(z => z[0]) : SHAPE_ORDER;
     list.forEach(v => {
-      const sl = h('div', 'slot', String(v)); sl.style.color = ['#FF6B6B', '#FF922B', '#FAB005', '#51CF66', '#4DABF7', '#9775FA', '#F783AC'][list.indexOf(v) % 7];
-      sl.onclick = () => showCard(v);
+      const sl = h('div', 'slot' + (tab === 'zy' ? ' zy' : ''), tab === 'shape' ? `<div style="width:70%">${blockOf(v)}</div><small>${SHAPES[v][0]}</small>` : String(v));
+      sl.style.color = ['#FF6B6B', '#FF922B', '#FAB005', '#51CF66', '#4DABF7', '#9775FA', '#F783AC'][list.indexOf(v) % 7];
+      sl.onclick = () => showCard(v, tab);
       g.appendChild(sl);
     });
   };
-  const showCard = async v => {
+  const showCard = async (v, tab) => {
     Sound.tap(); Voice.stop();
     const old = st.querySelector('.card'); if (old) old.remove();
     let html, speak;
-    if (typeof v === 'number') ({ html, speak } = numCard(v));
+    if (tab === 'zy') ({ html, speak } = zyCard(zyOf(v)));
+    else if (tab === 'shape') { html = `<div style="width:42cqw;margin:0 auto">${blockOf(v)}</div><div class="txt">${SHAPES[v][0]}</div><div class="sub">${SHAPES[v][1]}</div>`; speak = SHAPES[v][0]; }
+    else if (typeof v === 'number') ({ html, speak } = numCard(v));
     else { const [e, w, zh] = LETTERS[v]; html = `<div class="big">${v}<span style="font-size:.55em"> ${v.toLowerCase()}</span></div><div class="pic">${e}</div><div class="txt">${v} is for ${w}</div><div class="sub">${zh}</div>`; }
     const c = h('div', 'card', html + '<div class="sub">（點一下關閉）</div>'); c.style.zIndex = 900;
     setFocus(st, true);
     c.onclick = () => { Voice.stop(); c.remove(); setFocus(st, false); };
     st.appendChild(c);
-    if (typeof v === 'number') Voice.say(speak);
+    if (tab === 'shape') { await Voice.say(speak); Voice.say(SHAPES[v][1], 'en'); }
+    else if (tab === 'zy' || typeof v === 'number') Voice.say(speak);
     else { await Voice.say(`${v}.`, 'en'); await Voice.say(`${v} is for ${LETTERS[v][1]}.`, 'en'); Voice.say(LETTERS[v][2]); }
   };
   draw();
 }
 
 // ============ 畫面：勇敢日曆（現實生活戒奶嘴） ============
-function screenCalendar() {
+function screenCalendar(kind = 'paci') {
+  const P = kind === 'paci'
+    ? { key: 'cal', who: () => Art.zuizui({ guardian: !!S.levels.pacifier }), what: '沒用奶嘴', icon: '🌟', btn: '爸媽按住：今天沒用奶嘴 ✓', intro: '勇敢日曆！每天沒有用嘴嘴，就請爸爸媽媽貼一張貼紙！', done: n => `好勇敢！已經 ${n} 天沒有用嘴嘴了！送你兩個獎勵章！`, bonus: 2 }
+    : { key: 'cal2', who: () => Art.penguin(), what: '在馬桶大便', icon: '💩', btn: '爸媽按住：今天馬桶便便 ✓', intro: '馬桶便便日曆！樂妍在馬桶大便，就請爸爸媽媽貼一張貼紙！', done: n => `太棒了！樂妍在馬桶大便了！已經 ${n} 次了！送你三個獎勵章！`, bonus: 3 };
+  if (!S[P.key]) S[P.key] = [];
   const st = makeStage('nursery'); app.replaceChildren(st);
   backBar(st, '📅 勇敢日曆');
-  const zz = actor(st, Art.zuizui({ guardian: !!S.levels.pacifier }), 22, .02, 30, { cls: 'bob' }); zz.style.top = '30%';
+  const zz = actor(st, P.who(), 22, .02, 30, { cls: 'bob' }); zz.style.top = '30%';
   const me = actor(st, leyanSvg({ pose: 'wave' }), 68, .02, 40, { cls: 'bob' }); me.style.top = '42%';
   const panel = h('div', 'panel'); panel.style.top = '40%'; panel.style.overflowY = 'auto';
   st.appendChild(panel);
   const draw = () => {
+    const list = S[P.key];
     const now = new Date(), y = now.getFullYear(), m = now.getMonth();
     const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
-    const total = S.cal.length, got = S.cal.includes(todayKey());
-    const ms = Object.keys(ITEMS).filter(k => ITEMS[k].cal).sort((a, b) => ITEMS[a].cal - ITEMS[b].cal);
-    panel.innerHTML = `<div style="text-align:center;font-weight:900;font-size:5cqw;padding-top:3cqw">${m + 1} 月　已經勇敢 <span style="color:#FF6FA5;font-size:7cqw">${total}</span> 天沒用奶嘴！</div>
-      <div class="milestones">${ms.map(k => `<div class="${owns(k) ? '' : total >= ITEMS[k].cal ? 'got' : 'no'}">${ITEMS[k].icon}<small>${ITEMS[k].cal} 天${owns(k) ? ' ✔' : ''}</small></div>`).join('')}</div>
-      <div class="cal">${['日', '一', '二', '三', '四', '五', '六'].map(d => `<b>${d}</b>`).join('')}${'<span></span>'.repeat(first)}${range(1, days).map(d => { const k = `${y}-${m + 1}-${d}`; return `<i data-k="${k}" class="${S.cal.includes(k) ? 'got' : ''} ${d === now.getDate() ? 'today' : ''}">${S.cal.includes(k) ? '🌟' : d}</i>`; }).join('')}</div>
-      <div style="padding:2cqw 4cqw 4cqw">${got ? '<div class="pill" style="justify-content:center">今天的貼紙貼好了！明天繼續加油 💪</div>' : '<button class="bigbtn green" id="addday">爸媽按住：今天沒用奶嘴 ✓</button>'}</div>`;
+    const total = list.length, got = list.includes(todayKey());
+    const ms = kind === 'paci'
+      ? Object.keys(ITEMS).filter(k => ITEMS[k].cal).sort((a, b) => ITEMS[a].cal - ITEMS[b].cal).map(k => `<div class="${owns(k) ? '' : total >= ITEMS[k].cal ? 'got' : 'no'}">${ITEMS[k].icon}<small>${ITEMS[k].cal} 天${owns(k) ? ' ✔' : ''}</small></div>`)
+      : [3, 7, 14].map(n => `<div class="${total >= n ? 'got' : 'no'}">🏅<small>${n} 次${total >= n ? ' ✔' : ''}</small></div>`);
+    panel.innerHTML = `<div class="tabs" style="justify-content:center"><button data-k="paci" class="${kind === 'paci' ? 'on' : ''}">🍼 嘴嘴</button><button data-k="poop" class="${kind === 'poop' ? 'on' : ''}">🚽 馬桶便便</button></div>
+      <div style="text-align:center;font-weight:900;font-size:5cqw;padding-top:1cqw">${m + 1} 月　已經 <span style="color:#FF6FA5;font-size:7cqw">${total}</span> ${kind === 'paci' ? '天' : '次'}${P.what}！</div>
+      <div class="milestones">${ms.join('')}</div>
+      <div class="cal">${['日', '一', '二', '三', '四', '五', '六'].map(d => `<b>${d}</b>`).join('')}${'<span></span>'.repeat(first)}${range(1, days).map(d => { const k = `${y}-${m + 1}-${d}`; return `<i data-k="${k}" class="${list.includes(k) ? 'got' : ''} ${d === now.getDate() ? 'today' : ''}">${list.includes(k) ? P.icon : d}</i>`; }).join('')}</div>
+      <div style="padding:2cqw 4cqw 4cqw">${got ? '<div class="pill" style="justify-content:center">今天的貼紙貼好了！繼續加油 💪</div>' : `<button class="bigbtn green" id="addday">${P.btn}</button>`}</div>`;
+    panel.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { Sound.tap(); screenCalendar(b.dataset.k); });
     const btn = panel.querySelector('#addday');
     if (btn) holdButton(btn, 1500, () => addDay(todayKey()), () => toast('請爸爸媽媽按住 2 秒'));
     // 家長長按某天可補貼/撕掉
-    panel.querySelectorAll('.cal i').forEach(c => holdButton(c, 1200, () => { const k = c.dataset.k; if (S.cal.includes(k)) { S.cal = S.cal.filter(x => x !== k); save(); draw(); } else addDay(k); }));
+    panel.querySelectorAll('.cal i').forEach(c => holdButton(c, 1200, () => { const k = c.dataset.k; if (S[P.key].includes(k)) { S[P.key] = S[P.key].filter(x => x !== k); save(); draw(); } else addDay(k); }));
   };
   const addDay = async k => {
-    if (!S.cal.includes(k)) S.cal.push(k);
-    save(); Sound.fanfare(); fxOn(st, me, ['🌟', '⭐', '💖'], 14); anim(me, 'jump');
-    stamp(st, 2);
+    if (!S[P.key].includes(k)) S[P.key].push(k);
+    save(); Sound.fanfare(); fxOn(st, me, ['🌟', '⭐', '💖', P.icon], 14); emote(me, 'ex-joy ex-cheer', 1600);
+    stamp(st, P.bonus);
     draw();
-    await Voice.say(`好勇敢！已經 ${S.cal.length} 天沒有用嘴嘴了！送你兩個獎勵章！`);
-    for (const id of Object.keys(ITEMS).filter(id => ITEMS[id].cal && S.cal.length >= ITEMS[id].cal && !owns(id))) await giveItem(id, `勇敢 ${ITEMS[id].cal} 天的禮物！`);
+    await Voice.say(P.done(S[P.key].length));
+    if (kind === 'paci') for (const id of Object.keys(ITEMS).filter(id => ITEMS[id].cal && S.cal.length >= ITEMS[id].cal && !owns(id))) await giveItem(id, `勇敢 ${ITEMS[id].cal} 天的禮物！`);
+    else if ([3, 7, 14].includes(S.cal2.length)) { stamp(st, 5); await modal({ title: '馬桶小英雄！', art: Art.penguin(), text: `在馬桶大便 ${S.cal2.length} 次！再送 5 個獎勵章！`, speak: `樂妍是馬桶小英雄！已經在馬桶大便 ${S.cal2.length} 次了！` }); }
     draw();
   };
   draw();
-  Voice.say('勇敢日曆！每天沒有用嘴嘴，就請爸爸媽媽貼一張貼紙！');
+  Voice.say(P.intro);
 }
 
 // ============ 家長設定 ============

@@ -318,3 +318,40 @@ button { font-family: inherit; border: 0; cursor: pointer; color: inherit; }
 @keyframes oopsHead { to { transform: rotate(-9deg) translateX(-2%); } }
 .actor.soon .sprite { filter: grayscale(.85) brightness(1.08); opacity: .75; }
 
+
+/* ---------- 新關卡 ---------- */
+/* 坐在馬桶上：腳變短、往外晃，影子藏起來 */
+.actor.sitting .shadow { opacity: 0; }
+.actor.sitting .leg-l { transform: rotate(16deg) scaleY(.55); animation: none; }
+.actor.sitting .leg-r { transform: rotate(-16deg) scaleY(.55); animation: none; }
+.actor .sprite { transition: translate .4s ease; }
+/* 注音字型 */
+.zy, .card .big.zy { font-family: "BpmfIansui", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+.learn .slot.zy { font-size: 11cqw; }
+/* 拖曳積木 */
+.drag.block { width: 20cqw; font-size: 0; }
+.drag.block svg { width: 100%; }
+/* 泡泡 */
+.balloon.bubble { width: 21cqw; }
+/* 海底 */
+.stage.ocean .layer.sky { background: linear-gradient(#0E5E9E, #2C93D0 28%, #7FD0EE 42%); }
+.stage.ocean .ground { background-color: #EAD9A8; background-image: radial-gradient(circle at 30% 40%, #F7EBC8 3px, transparent 4px), radial-gradient(circle at 70% 70%, #D9C58F 2px, transparent 3px); background-size: 40px 40px, 55px 55px; }
+.stage.ocean .haze { background: linear-gradient(transparent, rgba(170,225,255,.55) 50%, transparent); }
+.stage.ocean .cam::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,90,170,.18), rgba(20,120,200,.06)); pointer-events: none; }
+.stage.ocean .layer.far { filter: blur(1.2px); }
+/* 診所 */
+.stage.clinic .ground { background-color: #E8F6F1; background-image: linear-gradient(45deg, rgba(100,190,160,.15) 25%, transparent 25%, transparent 75%, rgba(100,190,160,.15) 75%), linear-gradient(45deg, rgba(100,190,160,.15) 25%, transparent 25%, transparent 75%, rgba(100,190,160,.15) 75%); background-size: 70px 70px; background-position: 0 0, 35px 35px; }
+/* 地圖可以上下捲動 */
+.mapscroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+.mapscroll::-webkit-scrollbar { display: none; }
+.mapinner { position: relative; height: 210%; }
+.map .node .sign { font-size: 3.4cqw; }
+/* 可愛便便彈出來 */
+.poopPop { position: absolute; left: 50%; top: 26%; width: 32cqw; margin-left: -16cqw; text-align: center; z-index: 800; animation: poopIn .5s cubic-bezier(.2,1.6,.4,1), wiggle .5s .5s ease-in-out 3; pointer-events: none; }
+.poopPop b { display: inline-block; margin-top: 1cqw; background: #fff; border: .7cqw solid #3B2340; border-radius: 99px; padding: 1cqw 4cqw; font-size: 6cqw; }
+.poopPop.sink { transition: transform .7s ease-in, opacity .7s; transform: translate(28cqw, 40cqh) scale(.2); opacity: 0; }
+.poopPop.bye { animation: poopIn .5s cubic-bezier(.2,1.6,.4,1), poopBye 2.4s .6s ease-in forwards; }
+@keyframes poopIn { from { transform: scale(0) rotate(-20deg); } }
+@keyframes poopBye { 0% { transform: rotate(0); } 15% { transform: rotate(-12deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-12deg); } 100% { transform: translateY(-40cqh) scale(.5); opacity: 0; } }
+.progress.many { gap: .8cqw; } .progress.many i { width: 2.6cqw; height: 2.6cqw; border-width: .35cqw; }
+.panel .tabs, .panel .milestones, .panel .cal { flex: none; }

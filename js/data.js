@@ -9,10 +9,23 @@ const ITEMS = {
   pajama_star: { cat: 'outfit', name: '星星睡衣', icon: '🌙', lv: 'pacifier' },
   princess: { cat: 'outfit', name: '粉紅公主裙', icon: '👸', price: 12 },
   big_sister: { cat: 'outfit', name: '大姐姐洋裝', icon: '💜', cal: 7 },
+  mermaid: { cat: 'outfit', name: '美人魚裙', icon: '🧜', lv: 'ocean' },
+  melon: { cat: 'outfit', name: '西瓜洋裝', icon: '🍉', lv: 'shapes' },
+  doctor: { cat: 'outfit', name: '小醫生白袍', icon: '🥼', lv: 'doctor' },
+  strawberry: { cat: 'outfit', name: '草莓洋裝', icon: '🍓', price: 8 },
+  raincoat: { cat: 'outfit', name: '黃色雨衣', icon: '🧥', price: 8 },
+  sailor: { cat: 'outfit', name: '水手服', icon: '⚓', price: 10 },
+  denim: { cat: 'outfit', name: '牛仔吊帶褲', icon: '👖', price: 10 },
+  ballet: { cat: 'outfit', name: '芭蕾舞裙', icon: '🩰', price: 12 },
+  winter: { cat: 'outfit', name: '紅色冬天裙', icon: '❄️', price: 12 },
   // 髮型
   long: { cat: 'hair', name: '長頭髮', icon: '👧', own: 1 },
   braids: { cat: 'hair', name: '雙辮子', icon: '🪢', own: 1 },
   buns: { cat: 'hair', name: '包包頭', icon: '🍡', price: 5 },
+  ponytail: { cat: 'hair', name: '高馬尾', icon: '🎀', price: 5 },
+  pigtails: { cat: 'hair', name: '雙馬尾', icon: '💁', price: 5 },
+  bob: { cat: 'hair', name: '短髮妹妹頭', icon: '💇', price: 5 },
+  curly: { cat: 'hair', name: '捲捲長髮', icon: '🌀', price: 6 },
   // 頭飾
   acc_none: { cat: 'acc', name: '不戴', icon: '🚫', own: 1, val: 'none' },
   bow_pink: { cat: 'acc', name: '粉紅蝴蝶結', icon: '🎀', own: 1 },
@@ -21,17 +34,32 @@ const ITEMS = {
   bunny: { cat: 'acc', name: '兔耳朵', icon: '🐰', lv: 'potty' },
   tiara: { cat: 'acc', name: '公主皇冠', icon: '💎', price: 8 },
   crown: { cat: 'acc', name: '勇敢金皇冠', icon: '👑', lv: 'pacifier' },
+  shell: { cat: 'acc', name: '貝殼髮夾', icon: '🐚', lv: 'ocean' },
+  bow_purple: { cat: 'acc', name: '紫色蝴蝶結', icon: '💜', lv: 'poop' },
+  heart_clip: { cat: 'acc', name: '愛心髮夾', icon: '💗', price: 3 },
+  headband: { cat: 'acc', name: '粉紅髮箍', icon: '🩷', price: 4 },
+  cat_ears: { cat: 'acc', name: '貓耳朵', icon: '🐱', price: 6 },
+  sunglasses: { cat: 'acc', name: '愛心太陽眼鏡', icon: '😎', price: 6 },
+  flower_crown: { cat: 'acc', name: '花環', icon: '💐', price: 8 },
+  unicorn: { cat: 'acc', name: '獨角獸角', icon: '🦄', price: 10 },
   // 鞋子
   shoes_pink: { cat: 'shoes', name: '粉紅鞋', icon: '🩰', own: 1 },
   shoes_white: { cat: 'shoes', name: '白皮鞋', icon: '👞', price: 4 },
   boots_yellow: { cat: 'shoes', name: '黃色雨鞋', icon: '🥾', lv: 'letters' },
   shoes_glitter: { cat: 'shoes', name: '亮晶晶鞋', icon: '✨', cal: 14 },
+  sneakers: { cat: 'shoes', name: '藍色球鞋', icon: '👟', price: 5 },
+  red_shoes: { cat: 'shoes', name: '紅色皮鞋', icon: '👠', price: 5 },
+  ballet_shoes: { cat: 'shoes', name: '芭蕾舞鞋', icon: '🩰', price: 6, val: 'ballet' },
   // 配件
   extra_none: { cat: 'extra', name: '不拿', icon: '🚫', own: 1, val: 'none' },
   balloon: { cat: 'extra', name: '紅氣球', icon: '🎈', lv: 'colors' },
   wand: { cat: 'extra', name: '魔法棒', icon: '🪄', cal: 3 },
   cape: { cat: 'extra', name: '超人披風', icon: '🦸', price: 10 },
   wings: { cat: 'extra', name: '仙子翅膀', icon: '🧚', price: 15 },
+  stethoscope: { cat: 'extra', name: '聽診器', icon: '🩺', lv: 'doctor' },
+  teddy: { cat: 'extra', name: '抱抱熊', icon: '🧸', lv: 'poop' },
+  lollipop: { cat: 'extra', name: '棒棒糖', icon: '🍭', price: 3 },
+  umbrella: { cat: 'extra', name: '粉紅雨傘', icon: '☂️', price: 6 },
   // 玩具
   t_teddy: { cat: 'toy', name: '泰迪熊', icon: '🧸', price: 3 },
   t_ball: { cat: 'toy', name: '皮球', icon: '⚽', price: 3 },
@@ -43,6 +71,7 @@ const ITEMS = {
   t_castle: { cat: 'toy', name: '城堡', icon: '🏰', price: 12 },
   t_unicorn: { cat: 'toy', name: '獨角獸', icon: '🦄', price: 15 },
   t_carousel: { cat: 'toy', name: '旋轉木馬', icon: '🎠', price: 20 },
+  t_blocks: { cat: 'toy', name: '積木組', icon: '🧱', lv: 'shapes' },
 };
 const CATS = [['outfit', '👗 衣服'], ['hair', '💇 髮型'], ['acc', '🎀 頭飾'], ['shoes', '👟 鞋子'], ['extra', '✨ 配件']];
 
@@ -52,11 +81,11 @@ const FRIENDS = {
   bunny: { name: '彩虹兔', line: '紅橙黃綠藍紫，我最喜歡彩虹了！', svg: () => Art.bunny(), w: 22 },
   pig: { name: '小豬', line: '我是大孩子了，想尿尿我會說！', svg: () => Art.pig({ pants: S.levels.potty ? 'brief' : 'diaper' }), w: 24 },
   zuizui: { name: '嘴嘴天使', line: '我在照顧小寶寶，也一直幫樂妍加油喔！', svg: () => Art.zuizui({ guardian: !!S.levels.pacifier }), w: 22 },
-  // 新朋友（關卡之後再決定；soon = 還沒有關卡）
-  xigua: { name: '喜瓜瓜', line: '我是喜瓜瓜！圓滾滾、甜滋滋的西瓜熊！', svg: () => Art.xigua(), w: 26, soon: true },
-  goose: { name: '鵝鵝', line: '鵝鵝鵝！我是大白鵝，走路搖搖擺擺！', svg: () => Art.goose(), w: 24, soon: true },
-  penguin: { name: '企鵝寶寶', line: '我是企鵝寶寶，我最喜歡我的蝴蝶結！', svg: () => Art.penguin(), w: 22, soon: true },
-  shark: { name: '鯊鯊', line: '我是鯊鯊！我的牙齒很可愛，不會咬人喔！', svg: () => Art.shark(), w: 24, soon: true },
+  // 新朋友
+  xigua: { name: '喜瓜瓜', line: '我是喜瓜瓜！圓滾滾、甜滋滋的西瓜熊！', svg: () => Art.xigua(), w: 26 },
+  goose: { name: '鵝鵝醫生', line: '鵝鵝鵝！看醫生一點都不可怕喔！', svg: () => Art.goose({ doctor: !!S.levels.doctor }), w: 24 },
+  penguin: { name: '企鵝寶寶', line: '我是企鵝寶寶，我最喜歡我的蝴蝶結！', svg: () => Art.penguin(), w: 22 },
+  shark: { name: '鯊鯊', line: '我是鯊鯊！我的牙齒很可愛，不會咬人喔！', svg: () => Art.shark(), w: 24 },
 };
 
 const NUM_MN = {

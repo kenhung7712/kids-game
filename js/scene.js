@@ -93,11 +93,54 @@ const THEMES = {
     deco: [], fg: 'leaves',
   },
 };
+// 海底（鯊鯊的注音關）
+THEMES.ocean = {
+  hz: 40, ocean: true,
+  far: () => svgL(`<g opacity=".35" fill="#fff">${[40, 120, 200, 280, 360].map((x, i) => `<path d="M${x} 0 L${x + 30} 0 L${x - 30 + i * 6} 200 L${x - 70 + i * 6} 200Z"/>`).join('')}</g><path d="M0 200 L0 150 Q50 120 100 146 Q160 110 220 144 Q290 116 340 140 Q370 128 400 138 L400 200Z" fill="#3E8FC0" ${ol(2)}/>`),
+  mid: () => svgL(`<path d="M0 200 L0 168 Q80 150 160 166 Q250 146 330 164 Q370 156 400 162 L400 200Z" fill="#E9D7A6" ${ol(2.5)}/>` +
+    [[30, 3], [70, 2], [130, 3], [270, 2], [330, 3], [372, 2]].map(([x, n]) => range(0, n - 1).map(k => `<path d="M${x + k * 8} 172 Q${x + k * 8 - 10} 150 ${x + k * 8} 130 Q${x + k * 8 + 10} 112 ${x + k * 8} ${92 + k * 6}" stroke="#3FAE6A" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')).join('') +
+    `<g ${ol(2.5)}><path d="M190 172 Q186 140 176 126 M190 172 Q194 136 206 120 M190 172 Q200 150 214 146" stroke="#FF7E8A" stroke-width="9" fill="none"/></g>`),
+  pfx: ['🫧', '🫧', '🐟', '🐠', '🫧'], pmode: 'rise',
+  deco: [['starfish', 6, .8, 11], ['coral', 95, .35, 16], ['chest', 94, .86, 16], ['seaweed', 4, .25, 12], ['shellD', 50, -.04, 8]],
+  fg: 'seaweed',
+};
+// 西瓜田（喜瓜瓜的形狀積木關）
+THEMES.farm = {
+  hz: 40, sun: true, clouds: true, cliff: true,
+  far: () => svgL(`<path d="M0 200 L0 124 Q60 80 120 116 Q190 70 260 112 Q330 78 400 108 L400 200Z" fill="#B8E0A0" ${ol(2)}/><g fill="#F7D774" ${ol(2)}><rect x="250" y="70" width="60" height="44"/><path d="M244 72 L280 44 L316 72Z" fill="#E8604C"/><rect x="272" y="88" width="16" height="26" fill="#A86E45"/></g>`),
+  mid: () => svgL(`<path d="M0 200 L0 160 Q100 140 200 158 Q300 138 400 156 L400 200Z" fill="#7FCB58" ${ol(2.5)}/>` +
+    range(0, 15).map(i => `<rect x="${i * 27 + 4}" y="134" width="7" height="34" rx="2" fill="#F2D3A0" ${ol(1.6)}/>`).join('') + `<rect x="0" y="142" width="400" height="6" fill="#F2D3A0" ${ol(1.6)}/>` +
+    [[60, 176], [150, 172], [250, 176], [340, 172]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="20" ry="14" fill="#3FBF4A" ${ol(2)}/><path d="M${x - 12} ${y - 8} Q${x - 4} ${y} ${x - 12} ${y + 8} M${x + 2} ${y - 12} Q${x + 10} ${y} ${x + 2} ${y + 12}" stroke="#1F8A2F" stroke-width="4" fill="none"/>`).join('')),
+  pfx: ['🦋', '🌼', '🍃'], pmode: 'fall',
+  deco: [['melon', 5, .8, 15], ['melonHalf', 95, .78, 14], ['flowers', 6, .3, 14], ['melon', 94, .28, 12]],
+  fg: 'leaves',
+};
+// 診所（鵝鵝的看醫生關）
+THEMES.clinic = {
+  hz: 40, indoor: true,
+  far: () => svgL(`<rect width="400" height="200" fill="#DFF5EE"/><rect x="0" y="0" width="400" height="20" fill="#C6EBDF"/>
+    <g transform="translate(110 30)"><rect width="56" height="76" rx="4" fill="#fff" ${ol(2.5)}/>${[['E', 22, 20], ['E E', 14, 36], ['E E E', 11, 50], ['E E E E', 8, 62]].map(([t, s, y]) => `<text x="28" y="${y}" font-size="${s}" text-anchor="middle" font-weight="900" fill="#3B2340">${t}</text>`).join('')}</g>
+    <g transform="translate(200 40)"><circle r="22" fill="#fff" ${ol(2.5)}/><path d="M-6 -14 h12 v8 h8 v12 h-8 v8 h-12 v-8 h-8 v-12 h8Z" fill="#FF6B7A"/></g>
+    <g transform="translate(250 30)"><rect width="70" height="56" rx="8" fill="#BDE8FF" ${ol(3)}/><path d="M35 0 L35 56 M0 28 L70 28" ${ol(3)}/></g>
+    <rect x="0" y="176" width="400" height="24" fill="#B4E2D2" ${ol(2.5)}/>`),
+  mid: () => svgL(`<g transform="translate(120 0)"><rect x="-50" y="140" width="100" height="18" rx="6" fill="#fff" ${ol(3)}/><rect x="-46" y="156" width="8" height="40" fill="#C9D6E3" ${ol(2)}/><rect x="38" y="156" width="8" height="40" fill="#C9D6E3" ${ol(2)}/><ellipse cx="-34" cy="134" rx="18" ry="9" fill="#BDE8FF" ${ol(2.5)}/></g>
+    <g transform="translate(290 0)"><rect x="-26" y="120" width="52" height="76" rx="4" fill="#F4F8FC" ${ol(3)}/><path d="M-26 158 L26 158" ${ol(2.5)}/><circle cx="16" cy="140" r="3" fill="#3B2340"/><circle cx="16" cy="178" r="3" fill="#3B2340"/><text x="0" y="116" font-size="18" text-anchor="middle">🧴</text></g>`),
+  pfx: ['✨', '💚'], pmode: 'float',
+  deco: [['plant', 5, .1, 15]],
+  fg: 'none',
+};
 THEMES[''] = THEMES.forest;
 THEMES.mapstage = THEMES.map;
 
 // ---------- 地上的裝飾物（會跟著景深縮放） ----------
 const DECO = {
+  starfish: () => `<svg viewBox="0 0 60 60">${Art.star(30, 32, 26, '#FF9E5E', OL)}<circle cx="24" cy="30" r="2.5" fill="${OL}"/><circle cx="36" cy="30" r="2.5" fill="${OL}"/><path d="M26 38 Q30 42 34 38" stroke="${OL}" stroke-width="2" fill="none"/></svg>`,
+  coral: () => `<svg viewBox="0 0 80 100"><path d="M40 98 L40 60 M40 70 Q20 60 18 36 M40 62 Q60 52 62 26 M40 60 L40 20 M18 36 Q10 28 12 18 M62 26 Q70 18 66 8" stroke="${OL}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M40 98 L40 60 M40 70 Q20 60 18 36 M40 62 Q60 52 62 26 M40 60 L40 20 M18 36 Q10 28 12 18 M62 26 Q70 18 66 8" stroke="#FF7E9A" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`,
+  chest: () => `<svg viewBox="0 0 90 70"><rect x="6" y="30" width="78" height="36" rx="4" fill="#B97A4E" ${ol(3)}/><path d="M6 32 Q6 6 45 6 Q84 6 84 32Z" fill="#C98B5A" ${ol(3)}/><rect x="38" y="26" width="14" height="16" rx="3" fill="#FFD43B" ${ol(2)}/><circle cx="20" cy="20" r="5" fill="#FFE066"/><text x="60" y="26" font-size="14">💎</text></svg>`,
+  seaweed: () => `<svg viewBox="0 0 40 100"><path d="M20 100 Q6 80 20 60 Q34 40 20 20 Q12 10 18 0" stroke="${OL}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M20 100 Q6 80 20 60 Q34 40 20 20 Q12 10 18 0" stroke="#3FAE6A" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`,
+  shellD: () => `<svg viewBox="0 0 60 50"><path d="M30 46 L4 20 Q30 -6 56 20Z" fill="#FFC9DC" ${ol(3)}/><path d="M30 46 L16 12 M30 46 L30 6 M30 46 L44 12" ${ol(2)}/></svg>`,
+  melon: () => `<svg viewBox="0 0 80 64"><ellipse cx="40" cy="34" rx="36" ry="27" fill="#3FBF4A" ${ol(3)}/><path d="M18 16 Q28 34 18 54 M40 8 Q50 34 40 60 M62 16 Q52 34 62 54" stroke="#1F8A2F" stroke-width="6" fill="none"/><path d="M40 8 Q44 0 50 2" stroke="#6B4A2A" stroke-width="3" fill="none"/></svg>`,
+  melonHalf: () => `<svg viewBox="0 0 80 50"><path d="M4 8 L76 8 Q74 48 40 48 Q6 48 4 8Z" fill="#3FBF4A" ${ol(3)}/><path d="M10 8 L70 8 Q68 40 40 40 Q12 40 10 8Z" fill="#FFF4D6"/><path d="M14 8 L66 8 Q64 36 40 36 Q16 36 14 8Z" fill="#F0525A"/>${[[28, 18], [40, 26], [52, 18], [34, 14], [46, 14]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="${OL}"/>`).join('')}</svg>`,
   mush: () => `<svg viewBox="0 0 100 100"><rect x="38" y="52" width="24" height="40" rx="10" fill="#FFF3E0" ${ol(3)}/><path d="M8 58 Q8 12 50 10 Q92 12 92 58 Q50 70 8 58Z" fill="#FF5C6A" ${ol(3)}/><circle cx="32" cy="34" r="7" fill="#fff"/><circle cx="62" cy="26" r="9" fill="#fff"/><circle cx="76" cy="46" r="5" fill="#fff"/><path d="M14 52 Q50 64 86 52 Q80 60 50 62 Q20 60 14 52Z" fill="#C92A3A" opacity=".5"/><circle cx="44" cy="74" r="2.5" fill="${OL}"/><circle cx="56" cy="74" r="2.5" fill="${OL}"/></svg>`,
   flowers: () => `<svg viewBox="-30 -36 60 46">${BG.flowers(0, 0, 1)}</svg>`,
   sunflower: () => `<svg viewBox="0 0 60 120"><path d="M30 50 L30 118" ${ol(4)}/><path d="M30 50 L30 118" stroke="#5CC14A" stroke-width="5"/><path d="M30 86 Q14 70 6 82 Q18 94 30 90Z" fill="#5CC14A" ${ol(2.5)}/>${range(0, 11).map(i => `<ellipse cx="30" cy="16" rx="6" ry="13" fill="#FFD43B" transform="rotate(${i * 30} 30 30)" ${ol(2)}/>`).join('')}<circle cx="30" cy="30" r="11" fill="#A0602F" ${ol(2.5)}/></svg>`,
@@ -115,6 +158,7 @@ const FG = {
   flowers: `<svg viewBox="-40 -60 80 70" class="fgl">${BG.flowers(0, 0, 2, ['#FF6B8A', '#FFD43B', '#FF922B'])}</svg><svg viewBox="-40 -60 80 70" class="fgr">${BG.flowers(0, 0, 2, ['#B197FC', '#FF6B8A', '#4DABF7'])}</svg>`,
   purple: `<svg viewBox="-40 -60 80 70" class="fgl">${BG.flowers(0, 0, 2, ['#B197FC', '#E599F7', '#9775FA'])}</svg><svg viewBox="-40 -60 80 70" class="fgr">${BG.flowers(0, 0, 2, ['#E599F7', '#B197FC', '#FF8FB8'])}</svg>`,
   towel: `<svg viewBox="0 0 200 160" class="fgr"><path d="M120 0 L200 0 L200 160 L130 160 Q110 80 120 0Z" fill="#FF9EC4"/><path d="M130 0 L130 160" stroke="#fff" stroke-width="8" opacity=".6"/></svg>`,
+  seaweed: `<svg viewBox="0 0 200 160" class="fgl"><path d="M30 160 Q10 110 40 70 Q60 40 40 0" stroke="#2E8A55" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M80 160 Q100 120 80 90" stroke="#3FAE6A" stroke-width="18" fill="none" stroke-linecap="round"/></svg><svg viewBox="0 0 200 160" class="fgr"><path d="M170 160 Q190 100 160 60 Q140 30 165 0" stroke="#2E8A55" stroke-width="22" fill="none" stroke-linecap="round"/></svg>`,
   none: '',
 };
 

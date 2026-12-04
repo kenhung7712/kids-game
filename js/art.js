@@ -46,6 +46,24 @@ const Art = (() => {
       d.push(`<pattern id="${i}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#FF9EC4"/><circle cx="5" cy="5" r="1.6" fill="#fff"/><circle cx="15" cy="14" r="1.2" fill="#FFF3B0"/></pattern>`);
       return `url(#${i})`; } },
     big_sister: { type: 'dress', collar: true, trim: '#7A4FC0', fill() { return '#A47BE0'; } },
+    mermaid: { type: 'dress', fin: true, trim: '#2B9FA0', fill(d) {
+      const i = uid('pm');
+      d.push(`<pattern id="${i}" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#5ED3C8"/><path d="M0 10 A7 7 0 0 1 14 10" fill="#8FE6DC" stroke="#2B9FA0" stroke-width="1"/><path d="M-7 5 A7 7 0 0 1 7 5 M7 5 A7 7 0 0 1 21 5" fill="none" stroke="#B197FC" stroke-width="1"/></pattern>`);
+      return `url(#${i})`; } },
+    melon: { type: 'dress', hem: '#3FBF4A', trim: '#2E9E3A', fill(d) {
+      const i = uid('pw');
+      d.push(`<pattern id="${i}" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#F0525A"/><path d="M6 5 q2 3 0 6 q-2 -3 0 -6Z M16 14 q2 3 0 6 q-2 -3 0 -6Z" fill="#2A1F22"/></pattern>`);
+      return `url(#${i})`; } },
+    doctor: { type: 'dress', cross: true, pocket: true, trim: '#8FB8E0', fill() { return '#FFFFFF'; } },
+    strawberry: { type: 'dress', leaves: true, trim: '#C92A3A', fill(d) {
+      const i = uid('ps');
+      d.push(`<pattern id="${i}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#FF5C6A"/><path d="M4 4 l1 2 M12 11 l1 2" stroke="#FFE066" stroke-width="2" stroke-linecap="round"/></pattern>`);
+      return `url(#${i})`; } },
+    sailor: { type: 'top', top: '#FFFFFF', bottom: '#2F4F8F', sailor: true, trim: '#2F4F8F' },
+    raincoat: { type: 'dress', buttons: true, trim: '#E0A800', fill() { return '#FFD43B'; } },
+    ballet: { type: 'dress', tutu: true, tutuColor: '#E5DBFF', trim: '#B197FC', fill() { return '#D0BFFF'; } },
+    winter: { type: 'dress', hem: '#FFFFFF', fluffy: true, buttons: true, trim: '#B02436', fill() { return '#E03A4E'; } },
+    denim: { type: 'top', top: '#FFB3CF', bottom: '#4A78C0', overall: '#4A78C0', trim: '#E07FA3' },
     pajama_star: { type: 'pajama', trim: '#FFD84D', fill(d) {
       const i = uid('pj');
       d.push(`<pattern id="${i}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#3A4C9C"/><path d="M6 2l1.5 3 3.3.4-2.4 2.3.6 3.3L6 9.4 3 11l.6-3.3L1.2 5.4l3.3-.4z" fill="#FFD84D"/><circle cx="18" cy="17" r="1.5" fill="#FFF"/></pattern>`);
@@ -101,12 +119,21 @@ const Art = (() => {
     if (o.extra === 'cape') back += `<path d="M70 150 Q100 140 130 150 L162 266 Q100 280 38 266 Z" fill="#E33B4E" stroke="#B02436" stroke-width="3" ${P}/>`;
     if (o.extra === 'wings') back += `<g opacity=".95"><ellipse cx="40" cy="150" rx="46" ry="28" transform="rotate(-35 40 150)" fill="#FFD6F0" stroke="#F79AC8" stroke-width="3" ${P2}/><ellipse cx="160" cy="150" rx="46" ry="28" transform="rotate(35 160 150)" fill="#FFD6F0" stroke="#F79AC8" stroke-width="3" ${P2}/><ellipse cx="50" cy="200" rx="30" ry="18" transform="rotate(25 50 200)" fill="#E5DBFF" stroke="#B197FC" stroke-width="3" ${P2}/><ellipse cx="150" cy="200" rx="30" ry="18" transform="rotate(-25 150 200)" fill="#E5DBFF" stroke="#B197FC" stroke-width="3" ${P2}/></g>`;
     if (o.hair === 'long') back += `<path d="M44 96 C40 40 70 30 100 30 C130 30 160 40 156 96 L164 198 Q132 208 100 202 Q68 208 36 198 Z" fill="${HAIR}" ${P}/>`;
+    else if (o.hair === 'bob') back += `<path d="M40 96 C36 40 70 28 100 28 C130 28 164 40 160 96 L164 134 Q150 142 136 134 L64 134 Q50 142 36 134 Z" fill="${HAIR}" ${P}/>`;
+    else if (o.hair === 'curly') {
+      back += `<path d="M44 96 C40 40 70 30 100 30 C130 30 160 40 156 96 L156 190 L44 190 Z" fill="${HAIR}" ${P}/>`;
+      for (const sd of [-1, 1]) for (let y = 104, k = 0; y <= 196; y += 15, k++) back += `<circle cx="${100 + sd * (58 + (k % 2) * 6)}" cy="${y}" r="13" fill="${HAIR}" ${P2}/>`;
+    }
     else back += `<path d="M44 96 C40 40 70 30 100 30 C130 30 160 40 156 96 L156 124 L44 124 Z" fill="${HAIR}" ${P}/>`;
+    if (o.hair === 'ponytail') headBack += `<path d="M140 46 Q190 60 184 120 Q180 160 160 176 Q170 130 154 90 Z" fill="${HAIR}" ${P}/><ellipse cx="146" cy="44" rx="10" ry="7" fill="#FF6FA5" transform="rotate(30 146 44)" ${P2}/>`;
+    if (o.hair === 'pigtails') for (const sd of [-1, 1]) headBack += `<path d="M${100 + sd * 46} 50 Q${100 + sd * 96} 60 ${100 + sd * 88} 130 Q${100 + sd * 80} 150 ${100 + sd * 70} 158 Q${100 + sd * 76} 110 ${100 + sd * 52} 70 Z" fill="${HAIR}" ${P}/><circle cx="${100 + sd * 48}" cy="52" r="7" fill="#FF6FA5" ${P2}/>`;
     if (o.hair === 'braids') for (const sd of [-1, 1]) {
       const x = 100 + sd * 55;
       for (let y = 128, k = 0; y <= 198; y += 12, k++) back += `<ellipse cx="${x + (k % 2 ? 3 : -3) * sd}" cy="${y}" rx="10" ry="8" fill="${HAIR}" ${P2}/>`;
       back += `<circle cx="${x}" cy="208" r="5" fill="#FF6FA5"/><path d="M${x - 6} 212 Q${x} 230 ${x + 6} 212 Z" fill="${HAIR}"/>`;
     }
+    if (o.acc === 'cat_ears') headBack += [-1, 1].map(sd => `<path d="M${100 + sd * 26} 40 L${100 + sd * 46} 2 L${100 + sd * 54} 50 Z" fill="${HAIR}" ${P2}/><path d="M${100 + sd * 32} 38 L${100 + sd * 45} 14 L${100 + sd * 49} 44 Z" fill="#FFB3CF"/>`).join('');
+    if (o.acc === 'unicorn') headBack += `<path d="M90 34 L100 -10 L110 34 Z" fill="#FFE066" ${P2}/><path d="M92 26 L108 20 M94 16 L106 10 M96 6 L104 2" stroke="#E0A800" stroke-width="2"/>`;
     if (o.acc === 'bunny') headBack += `<ellipse cx="74" cy="14" rx="13" ry="32" transform="rotate(-12 74 14)" fill="#fff" ${P2}/><ellipse cx="74" cy="16" rx="6" ry="22" transform="rotate(-12 74 16)" fill="#FFC3D6"/><ellipse cx="126" cy="14" rx="13" ry="32" transform="rotate(12 126 14)" fill="#fff" ${P2}/><ellipse cx="126" cy="16" rx="6" ry="22" transform="rotate(12 126 16)" fill="#FFC3D6"/>`;
     if (o.hair === 'buns') headBack += `<circle cx="52" cy="46" r="21" fill="${HAIR}" ${P2}/><circle cx="148" cy="46" r="21" fill="${HAIR}" ${P2}/><path d="M38 60 q14 8 28 0" stroke="#FF6FA5" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M134 60 q14 8 28 0" stroke="#FF6FA5" stroke-width="5" fill="none" stroke-linecap="round"/>`;
 
@@ -116,7 +143,8 @@ const Art = (() => {
       if (out.type === 'pajama') s += `<rect x="${x - 9}" y="206" width="18" height="66" rx="7" fill="${fill}" ${P2}/>`;
       else {
         s += `<rect x="${x - 7.5}" y="226" width="15" height="48" rx="7" fill="${SKIN}" ${P2}/>`;
-        if (o.shoes !== 'boots_yellow') s += `<rect x="${x - 8.5}" y="258" width="17" height="15" rx="5" fill="#FFC7D9"/>`;
+        if (o.shoes === 'ballet') s += `<path d="M${x - 7} 270 L${x + 7} 254 M${x + 7} 270 L${x - 7} 254" stroke="#FFB3CF" stroke-width="2.5"/>`;
+        else if (o.shoes !== 'boots_yellow') s += `<rect x="${x - 8.5}" y="258" width="17" height="15" rx="5" fill="${o.shoes === 'sneakers' ? '#FFFFFF' : '#FFC7D9'}"/>`;
       }
       return s + shoe(o.shoes, x < 100 ? 89 : 111);
     };
@@ -124,15 +152,22 @@ const Art = (() => {
     // 身體
     body += `<rect x="92" y="138" width="16" height="16" fill="${SKIN}"/>`;
     if (out.type === 'dress') {
-      if (out.tutu) body += `<path d="M48 214 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 L156 246 Q100 260 44 246 Z" fill="#FFD1E3" ${P2}/>`;
+      if (out.tutu) body += `<path d="M48 214 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 L156 246 Q100 260 44 246 Z" fill="${out.tutuColor || '#FFD1E3'}" ${P2}/>`;
+      if (out.fin) body += `<path d="M58 232 Q40 262 30 258 Q50 236 62 228Z M142 232 Q160 262 170 258 Q150 236 138 228Z" fill="#B197FC" ${P2}/>`;
       body += `<path d="M74 148 Q100 141 126 148 L148 238 Q100 250 52 238 Z" fill="${fill}" stroke="${out.trim}" stroke-width="2.5" ${P}/>`;
-      body += `<path d="M52 238 Q100 250 148 238" stroke="${out.trim}" stroke-width="3" fill="none" stroke-dasharray="3 3"/>`;
+      if (out.hem) body += `<path d="M54 228 Q100 240 146 228 L148 238 Q100 252 52 238Z" fill="${out.hem}" ${out.fluffy ? `stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-dasharray="1 6" stroke-linecap="round"` : ''} ${P2}/>`;
+      else body += `<path d="M52 238 Q100 250 148 238" stroke="${out.trim}" stroke-width="3" fill="none" stroke-dasharray="3 3"/>`;
       if (out.collar) body += `<path d="M84 148 Q92 162 100 150 Q108 162 116 148 Z" fill="#fff"/>`;
+      if (out.leaves) body += `<path d="M80 148 L88 162 L94 150 L100 164 L106 150 L112 162 L120 148 Q100 140 80 148Z" fill="#3FBF4A" ${P2}/>`;
+      if (out.cross) body += `<path d="M116 176 h6 v-6 h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6Z" fill="#E8344E"/><path d="M90 150 L100 200 L110 150" stroke="#D0DDEE" stroke-width="2.5" fill="none"/>`;
+      if (out.pocket) body += `<rect x="70" y="200" width="22" height="18" rx="3" fill="#fff" stroke="#8FB8E0" stroke-width="2"/><path d="M76 200 L76 190 M82 200 L82 192" stroke="#4DABF7" stroke-width="2.5" stroke-linecap="round"/>`;
+      if (out.buttons) body += [172, 192, 212].map(y => `<circle cx="100" cy="${y}" r="3.5" fill="#fff" stroke="${out.trim}" stroke-width="1.5"/>`).join('');
       sl = `<ellipse cx="72" cy="160" rx="15" ry="11" fill="${fill}" stroke="${out.trim}" stroke-width="2.5" ${P2}/><ellipse cx="128" cy="160" rx="15" ry="11" fill="${fill}" stroke="${out.trim}" stroke-width="2.5" ${P2}/>`;
     } else if (out.type === 'top') {
       body += `<path d="M66 206 L134 206 L138 236 L104 238 L100 226 L96 238 L62 236 Z" fill="${out.bottom}" ${P2}/>`;
       body += `<path d="M74 148 Q100 141 126 148 L132 212 Q100 218 68 212 Z" fill="${out.top}" stroke="${out.trim}" stroke-width="2.5" ${P}/>`;
       if (out.overall) body += `<rect x="80" y="176" width="40" height="34" rx="5" fill="${out.overall}"/><path d="M82 178 L78 150 M118 178 L122 150" stroke="${out.overall}" stroke-width="6"/><rect x="92" y="186" width="16" height="12" rx="3" fill="#4C8445"/><circle cx="83" cy="180" r="2.5" fill="#FFD34E"/><circle cx="117" cy="180" r="2.5" fill="#FFD34E"/>`;
+      if (out.sailor) body += `<path d="M74 148 L100 178 L126 148 L132 168 Q100 172 68 168Z" fill="#2F4F8F" ${P2}/><path d="M74 152 L100 176 L126 152" stroke="#fff" stroke-width="2" fill="none"/><path d="M92 178 L100 196 L108 178 Z" fill="#E8344E" ${P2}/>`;
       if (out.abc) body += `<text x="100" y="192" font-size="22" font-weight="900" text-anchor="middle" font-family="Arial Black,Arial"><tspan fill="#FF5C5C">A</tspan><tspan fill="#38B000">B</tspan><tspan fill="#3A86FF">C</tspan></text>`;
       sl = `<ellipse cx="72" cy="160" rx="13" ry="10" fill="${out.top}" stroke="${out.trim}" stroke-width="2.5" ${P2}/><ellipse cx="128" cy="160" rx="13" ry="10" fill="${out.top}" stroke="${out.trim}" stroke-width="2.5" ${P2}/>`;
     } else {
@@ -145,6 +180,11 @@ const Art = (() => {
     // 手臂（左右分開，繞肩膀轉）
     const arm = (sx, sy, [hx, hy]) => `<path d="M${sx} ${sy} L${hx} ${hy}" stroke="${SKIN}" stroke-width="13" stroke-linecap="round" ${P2}/><circle cx="${hx}" cy="${hy}" r="8" fill="${SKIN}" ${P2}/>`;
     let armR = arm(130, 162, RH);
+    let armL = arm(70, 162, LH);
+    if (o.extra === 'stethoscope') sl += `<path d="M82 150 Q74 180 92 196 M118 150 Q126 180 108 196 M92 196 Q100 204 108 196" stroke="#4A4A5A" stroke-width="3.5" fill="none"/><circle cx="100" cy="206" r="7" fill="#C9D3F0" stroke="#4A4A5A" stroke-width="3"/>`;
+    if (o.extra === 'umbrella') armR += `<path d="M${RH[0]} ${RH[1]} L${RH[0] + 6} ${RH[1] - 150}" stroke="#8A6A55" stroke-width="4"/><path d="M${RH[0] - 54} ${RH[1] - 140} Q${RH[0] + 6} ${RH[1] - 210} ${RH[0] + 66} ${RH[1] - 140} Q${RH[0] + 46} ${RH[1] - 150} ${RH[0] + 26} ${RH[1] - 140} Q${RH[0] + 6} ${RH[1] - 150} ${RH[0] - 14} ${RH[1] - 140} Q${RH[0] - 34} ${RH[1] - 150} ${RH[0] - 54} ${RH[1] - 140}Z" fill="#FF7EB3" ${P2}/><path d="M${RH[0] + 6} ${RH[1] - 178} L${RH[0] + 6} ${RH[1] - 140}" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+    if (o.extra === 'lollipop') armR += `<path d="M${RH[0]} ${RH[1]} L${RH[0] + 8} ${RH[1] - 36}" stroke="#fff" stroke-width="4" ${P2}/><circle cx="${RH[0] + 10}" cy="${RH[1] - 48}" r="15" fill="#FF7EB3" ${P2}/><path d="M${RH[0] + 10} ${RH[1] - 48} m-9 0 a9 9 0 1 0 9 -9 a6 6 0 1 0 6 6" stroke="#fff" stroke-width="3" fill="none"/>`;
+    if (o.extra === 'teddy') armL += `<g transform="translate(${LH[0] - 6} ${LH[1] + 4})"><circle cx="-8" cy="-22" r="6" fill="#C98B5A" ${P2}/><circle cx="8" cy="-22" r="6" fill="#C98B5A" ${P2}/><circle cx="0" cy="-12" r="13" fill="#D9A06A" ${P2}/><ellipse cx="0" cy="10" rx="13" ry="14" fill="#D9A06A" ${P2}/><circle cx="-4" cy="-14" r="1.8" fill="#2A1F22"/><circle cx="4" cy="-14" r="1.8" fill="#2A1F22"/><ellipse cx="0" cy="-8" rx="4" ry="3" fill="#F2D2B0"/></g>`;
     if (o.extra === 'wand') armR += `<path d="M${RH[0]} ${RH[1]} L${RH[0] + 14} ${RH[1] - 40}" stroke="#B88BE0" stroke-width="5" stroke-linecap="round"/>${star(RH[0] + 16, RH[1] - 46, 13, '#FFD84D', '#E0A800')}`;
 
     // 頭（含表情）
@@ -164,7 +204,7 @@ const Art = (() => {
       ['leg leg-l', leg(89), '44.5% 76%'],
       ['leg leg-r', leg(111), '55.5% 76%'],
       ['body', body],
-      ['arm arm-l', arm(70, 162, LH), '35% 54%'],
+      ['arm arm-l', armL, '35% 54%'],
       ['arm arm-r', armR, '65% 54%'],
       ['sleeves', sl],
       ['head', head, '50% 50%'],
@@ -173,7 +213,8 @@ const Art = (() => {
 
   function shoe(k, x) {
     if (k === 'boots_yellow') return `<rect x="${x - 11}" y="248" width="22" height="30" rx="6" fill="#FFC93C" stroke="#E0A800" stroke-width="2" ${P2}/><ellipse cx="${x}" cy="280" rx="13" ry="6" fill="#FFC93C" stroke="#E0A800" stroke-width="2"/>`;
-    const c = { shoes_pink: ['#F4A7C3', '#D9779C'], shoes_white: ['#FFF6EE', '#D8C7B8'], shoes_glitter: ['#C9D3F0', '#8E9CC8'] }[k] || ['#F4A7C3', '#D9779C'];
+    if (k === 'sneakers') return `<path d="M${x - 14} 280 Q${x - 14} 266 ${x - 4} 266 L${x + 8} 266 Q${x + 16} 270 ${x + 15} 280 Z" fill="#4DABF7" ${P2}/><rect x="${x - 15}" y="278" width="31" height="5" rx="2.5" fill="#fff" stroke="#2C84CC" stroke-width="1.5"/><path d="M${x - 5} 270 l6 0 M${x - 4} 274 l6 0" stroke="#fff" stroke-width="2"/>`;
+    const c = { shoes_pink: ['#F4A7C3', '#D9779C'], shoes_white: ['#FFF6EE', '#D8C7B8'], shoes_glitter: ['#C9D3F0', '#8E9CC8'], red_shoes: ['#E8344E', '#A81A33'], ballet: ['#FFD1E3', '#F79AC8'] }[k] || ['#F4A7C3', '#D9779C'];
     return `<ellipse cx="${x}" cy="278" rx="14" ry="8" fill="${c[0]}" stroke="${c[1]}" stroke-width="2" ${P2}/><path d="M${x - 8} 272 L${x + 8} 272" stroke="${c[1]}" stroke-width="2.5"/>${k === 'shoes_glitter' ? `<circle cx="${x - 4}" cy="279" r="1.6" fill="#fff"/><circle cx="${x + 5}" cy="277" r="1.3" fill="#fff"/>` : ''}${k === 'shoes_white' ? `<circle cx="${x + 6}" cy="272" r="2" fill="#C9A86A"/>` : ''}`;
   }
 
@@ -184,6 +225,12 @@ const Art = (() => {
       case 'tiara': return `<g transform="translate(100 34)"><path d="M-30 6 Q0 -6 30 6 L22 -6 L11 0 L0 -16 L-11 0 L-22 -6 Z" fill="#F2F4FF" stroke="#B9C2E8" stroke-width="2" ${P2}/><circle cx="0" cy="-6" r="4" fill="#FF7EB3"/></g>`;
       case 'flower': return `<g transform="translate(60 52)">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-10" rx="7" ry="10" fill="#FF6B8A" transform="rotate(${a})" ${P2}/>`).join('')}<circle r="6" fill="#FFD84D"/></g>`;
       case 'starclip': return star(140, 52, 14, '#FFD84D', '#E0A800');
+      case 'bow_purple': return `<g transform="translate(62 50) rotate(-20)"><path d="M0 0 L-18 -11 Q-23 0 -18 11 Z" fill="#B197FC" ${P2}/><path d="M0 0 L18 -11 Q23 0 18 11 Z" fill="#B197FC" ${P2}/><circle r="5.5" fill="#8A6AD0"/></g>`;
+      case 'shell': return `<g transform="translate(62 50) rotate(-15)"><path d="M0 12 L-16 -4 Q0 -20 16 -4 Z" fill="#FFB3CF" ${P2}/><path d="M0 12 L-8 -10 M0 12 L0 -14 M0 12 L8 -10" stroke="#E07FA3" stroke-width="2"/><circle cx="0" cy="12" r="3.5" fill="#FFD1E3"/></g>`;
+      case 'headband': return `<path d="M46 72 Q52 26 100 22 Q148 26 154 72" stroke="#FF7EB3" stroke-width="10" fill="none" stroke-linecap="round" ${P2}/><circle cx="72" cy="36" r="6" fill="#fff"/>`;
+      case 'flower_crown': return [[54, 58], [68, 40], [86, 30], [100, 27], [114, 30], [132, 40], [146, 58]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-5" rx="4" ry="5.5" fill="${['#FF8FB8', '#FFD43B', '#B197FC', '#FF6B8A'][i % 4]}" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#FFF3B0"/></g>`).join('');
+      case 'heart_clip': return `<path d="M140 62 C126 50 128 38 140 44 C152 38 154 50 140 62Z" fill="#FF5C7A" ${P2}/>`;
+      case 'sunglasses': return `<g ${P2}>${[80, 120].map(x => `<path d="M${x} 116 C${x - 18} 104 ${x - 14} 88 ${x} 96 C${x + 14} 88 ${x + 18} 104 ${x} 116Z" fill="#3A2A4A" stroke="#FF7EB3" stroke-width="3"/>`).join('')}<path d="M92 98 Q100 94 108 98" stroke="#FF7EB3" stroke-width="3" fill="none"/></g>`;
       default: return '';
     }
   }
@@ -309,10 +356,14 @@ const Art = (() => {
     const O = '#F2A33A';
     const leg = x => `<rect x="${x - 4}" y="186" width="8" height="34" rx="4" fill="${O}" ${P2}/><path d="M${x - 16} 232 L${x} 214 L${x + 16} 232 Q${x} 238 ${x - 16} 232Z" fill="${O}" ${P2}/>`;
     const wing = (cx, r) => `<path d="M${cx} 120 Q${cx + (r < 0 ? -34 : 34)} 150 ${cx + (r < 0 ? -26 : 26)} 196 Q${cx} 186 ${cx - (r < 0 ? -6 : 6)} 150Z" fill="${W}" ${fur}/>`;
-    const body = `<ellipse cx="100" cy="162" rx="56" ry="50" fill="${W}" ${fur}/><path d="M148 150 L172 132 L162 160Z" fill="${W}" ${fur}/>`;
+    let body = `<ellipse cx="100" cy="162" rx="56" ry="50" fill="${W}" ${fur}/><path d="M148 150 L172 132 L162 160Z" fill="${W}" ${fur}/>`;
+    // 醫生鵝：聽診器＋額鏡
+    if (o.doctor) body += `<path d="M80 118 Q70 150 92 168 M120 118 Q130 150 108 168 M92 168 Q100 176 108 168" stroke="#4A4A5A" stroke-width="4" fill="none"/><circle cx="100" cy="180" r="8" fill="#C9D3F0" stroke="#4A4A5A" stroke-width="3"/>`;
     let head = `<circle cx="100" cy="72" r="40" fill="${W}" ${fur}/>`;
     head += eyes(o.face, 66, 84, 116, false);
     head += `<ellipse cx="80" cy="78" rx="7" ry="4.5" fill="#FFB3C1" opacity=".6"/><ellipse cx="120" cy="78" rx="7" ry="4.5" fill="#FFB3C1" opacity=".6"/>`;
+    if (o.doctor) head += `<path d="M64 52 Q100 30 136 52" stroke="#4A4A5A" stroke-width="4" fill="none"/><circle cx="100" cy="40" r="11" fill="#E6F0FA" stroke="#8FA0B8" stroke-width="3"/><circle cx="100" cy="40" r="4" fill="#fff"/>`;
+    if (o.sick) head += `<path d="M120 44 l14 -6 l3 6 l-14 6Z" fill="#fff" stroke="#E07FA3" stroke-width="2"/><ellipse cx="80" cy="78" rx="9" ry="6" fill="#FF7A8A" opacity=".7"/><ellipse cx="120" cy="78" rx="9" ry="6" fill="#FF7A8A" opacity=".7"/>`;
     head += `<g class="m-smile"><path d="M82 76 Q100 70 118 76 Q112 96 100 98 Q88 96 82 76Z" fill="${O}" ${P2}/><path d="M88 84 Q100 88 112 84" stroke="#B86A10" stroke-width="2" fill="none"/></g>`;
     head += `<g class="m-joy m-o"><path d="M82 74 Q100 68 118 74 Q112 84 100 85 Q88 84 82 74Z" fill="${O}" ${P2}/><path d="M86 90 Q100 88 114 90 Q108 102 100 102 Q92 102 86 90Z" fill="${O}" ${P2}/><path d="M90 86 Q100 92 110 86" fill="#C2405A"/></g>`;
     return rig('goose', '0 0 200 240', [
@@ -394,7 +445,46 @@ const Art = (() => {
   }
 
   // ---------- 場景物件 ----------
-  function toilet() {
+  // ---------- 形狀與積木 ----------
+  function shapePath(k, cx, cy, r) {
+    const poly = (n, rot = -90, rr = r) => range0(n).map(i => { const a = (rot + i * 360 / n) * Math.PI / 180; return `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`; });
+    switch (k) {
+      case 'circle': return `M${cx - r} ${cy} A${r} ${r} 0 1 0 ${cx + r} ${cy} A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
+      case 'square': return `M${cx - r * .85} ${cy - r * .85} h${r * 1.7} v${r * 1.7} h${-r * 1.7}Z`;
+      case 'rect': return `M${cx - r * 1.2} ${cy - r * .6} h${r * 2.4} v${r * 1.2} h${-r * 2.4}Z`;
+      case 'triangle': return 'M' + poly(3, -90, r * 1.1).join(' L') + 'Z';
+      case 'star': { let p = ''; for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? r * .45 : r * 1.05; p += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); } return p + 'Z'; }
+      case 'heart': return `M${cx} ${cy + r * .9} C${cx - r * 1.4} ${cy} ${cx - r * .9} ${cy - r * 1.1} ${cx} ${cy - r * .4} C${cx + r * .9} ${cy - r * 1.1} ${cx + r * 1.4} ${cy} ${cx} ${cy + r * .9}Z`;
+      case 'semi': return `M${cx - r} ${cy + r * .45} A${r} ${r} 0 0 1 ${cx + r} ${cy + r * .45}Z`;
+      case 'oval': return `M${cx - r * 1.2} ${cy} A${r * 1.2} ${r * .75} 0 1 0 ${cx + r * 1.2} ${cy} A${r * 1.2} ${r * .75} 0 1 0 ${cx - r * 1.2} ${cy}Z`;
+      case 'diamond': return `M${cx} ${cy - r * 1.1} L${cx + r * .8} ${cy} L${cx} ${cy + r * 1.1} L${cx - r * .8} ${cy}Z`;
+      case 'hexagon': return 'M' + poly(6, 0).join(' L') + 'Z';
+    }
+  }
+  // 立體積木（有厚度）
+  function block(k, color, dark) {
+    dark = dark || 'rgba(0,0,0,.35)';
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="${shapePath(k, 66, 66, 42)}" fill="${color}"/><path d="${shapePath(k, 66, 66, 42)}" fill="${dark}"/><path d="${shapePath(k, 58, 58, 42)}" fill="${color}" ${P}/></svg>`;
+  }
+  // 形狀洞（形狀分類盒的洞）
+  function hole(k) {
+    return `<path d="${shapePath(k, 0, 0, 30)}" fill="#3B2340" opacity=".85"/><path d="${shapePath(k, 0, 0, 30)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5" opacity=".6"/>`;
+  }
+  // 可愛的便便（會揮手說掰掰）
+  function poop() {
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M16 84 Q8 70 26 66 Q20 50 38 46 Q34 30 52 26 Q56 14 66 10 Q64 24 70 30 Q84 34 76 48 Q92 52 84 66 Q98 72 86 84 Z" fill="#B07A4A" ${P}/><circle cx="40" cy="62" r="5" fill="#2A1F22"/><circle cx="62" cy="62" r="5" fill="#2A1F22"/><circle cx="41.5" cy="60" r="1.6" fill="#fff"/><circle cx="63.5" cy="60" r="1.6" fill="#fff"/><path d="M42 72 Q51 80 60 72" stroke="#2A1F22" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="70" rx="5" ry="3" fill="#FF8FA6" opacity=".7"/><ellipse cx="70" cy="70" rx="5" ry="3" fill="#FF8FA6" opacity=".7"/></svg>`;
+  }
+  // 踩腳凳
+  function stool() {
+    return `<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg"><path d="M10 20 L110 20 L104 66 L82 66 L80 40 L40 40 L38 66 L16 66Z" fill="#7FD3A6" ${P}/><rect x="6" y="12" width="108" height="14" rx="6" fill="#9BE6BE" ${P2}/><path d="M30 19 h8 M54 19 h12 M82 19 h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+  }
+
+  function toilet(o = {}) {
+    if (o.kidSeat) return `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="40" y="10" width="80" height="70" rx="10" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="4" ${P}/><rect x="96" y="22" width="16" height="7" rx="3" fill="#C9D6E3"/>
+      <path d="M30 96 L130 96 Q128 150 98 160 L98 186 L62 186 L62 160 Q32 150 30 96Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="4" ${P}/>
+      <ellipse cx="80" cy="96" rx="56" ry="17" fill="#FF9EC4" ${P2}/><ellipse cx="80" cy="96" rx="30" ry="8" fill="#BFE3F5"/><path d="M44 92 q4 -4 8 0 M108 92 q4 -4 8 0" stroke="#fff" stroke-width="2.5" fill="none"/>
+      <path d="M58 70 Q80 54 102 70" stroke="#FF9EC4" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
     return `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
       <rect x="40" y="10" width="80" height="70" rx="10" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="4" ${P}/><rect x="96" y="22" width="16" height="7" rx="3" fill="#C9D6E3"/>
       <path d="M30 96 L130 96 Q128 150 98 160 L98 186 L62 186 L62 160 Q32 150 30 96Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="4" ${P}/>
@@ -442,5 +532,5 @@ const Art = (() => {
   };
   function char(id, o) { return byId[id](o || {}); }
 
-  return { globalDefs, xigua, goose, penguin, shark, leyan, zuizui, pig, cloud, owl, bunny, baby, toilet, bed, basket, island, balloon, star, char };
+  return { globalDefs, shapePath, block, hole, poop, stool, xigua, goose, penguin, shark, leyan, zuizui, pig, cloud, owl, bunny, baby, toilet, bed, basket, island, balloon, star, char };
 })();
