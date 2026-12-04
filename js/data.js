@@ -52,6 +52,11 @@ const FRIENDS = {
   bunny: { name: '彩虹兔', line: '紅橙黃綠藍紫，我最喜歡彩虹了！', svg: () => Art.bunny(), w: 22 },
   pig: { name: '小豬', line: '我是大孩子了，想尿尿我會說！', svg: () => Art.pig({ pants: S.levels.potty ? 'brief' : 'diaper' }), w: 24 },
   zuizui: { name: '嘴嘴天使', line: '我在照顧小寶寶，也一直幫樂妍加油喔！', svg: () => Art.zuizui({ guardian: !!S.levels.pacifier }), w: 22 },
+  // 新朋友（關卡之後再決定；soon = 還沒有關卡）
+  xigua: { name: '喜瓜瓜', line: '我是喜瓜瓜！圓滾滾、甜滋滋的西瓜熊！', svg: () => Art.xigua(), w: 26, soon: true },
+  goose: { name: '鵝鵝', line: '鵝鵝鵝！我是大白鵝，走路搖搖擺擺！', svg: () => Art.goose(), w: 24, soon: true },
+  penguin: { name: '企鵝寶寶', line: '我是企鵝寶寶，我最喜歡我的蝴蝶結！', svg: () => Art.penguin(), w: 22, soon: true },
+  shark: { name: '鯊鯊', line: '我是鯊鯊！我的牙齒很可愛，不會咬人喔！', svg: () => Art.shark(), w: 24, soon: true },
 };
 
 const NUM_MN = {

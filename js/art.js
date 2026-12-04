@@ -254,7 +254,7 @@ const Art = (() => {
       <circle cx="74" cy="96" r="25" fill="#fff" stroke="#8A5A3B" stroke-width="4"/><circle cx="126" cy="96" r="25" fill="#fff" stroke="#8A5A3B" stroke-width="4"/>
       <g class="e-open"><circle cx="76" cy="98" r="11" fill="#2A1F22"/><circle cx="124" cy="98" r="11" fill="#2A1F22"/><circle cx="80" cy="94" r="3.5" fill="#fff"/><circle cx="128" cy="94" r="3.5" fill="#fff"/></g>
       <g class="e-joy"><path d="M64 100 Q76 86 88 100 M112 100 Q124 86 136 100" stroke="#2A1F22" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-      <g class="m-smile m-o m-sleep"><path d="M92 116 L108 116 L100 132 Z" fill="#FFA94D" ${P2}/></g><g class="m-joy"><path d="M92 114 L108 114 L100 124 Z M92 126 L108 126 L100 136Z" fill="#FFA94D" ${P2}/></g>
+      <g><path d="M92 116 L108 116 L100 132 Z" fill="#FFA94D" ${P2}/></g><g class="m-joy"><path d="M92 114 L108 114 L100 124 Z M92 126 L108 126 L100 136Z" fill="#FFA94D" ${P2}/></g>
       <rect x="62" y="40" width="76" height="12" fill="#2A2A3A"/><path d="M52 40 L100 20 L148 40 L100 58 Z" fill="#33334A" ${P2}/><path d="M140 40 L146 70" stroke="#FFD23F" stroke-width="3"/><circle cx="146" cy="72" r="5" fill="#FFD23F"/>
       <ellipse cx="80" cy="214" rx="14" ry="7" fill="#FFA94D" ${P2}/><ellipse cx="120" cy="214" rx="14" ry="7" fill="#FFA94D" ${P2}/>`;
     return rig('owl', '0 0 200 230', [
@@ -281,6 +281,104 @@ const Art = (() => {
       ['body squish', s, '50% 95%'],
     ]);
   }
+  // ---------- 喜瓜瓜（西瓜熊） ----------
+  function xigua(o = {}) {
+    const G = '#3FBF4A', GD = '#1F8A2F';
+    const limb = (cx, cy, r) => `<ellipse cx="${cx}" cy="${cy}" rx="14" ry="27" transform="rotate(${r} ${cx} ${cy})" fill="${G}" ${P2}/>`;
+    let s = `<circle cx="50" cy="50" r="20" fill="${G}" ${P2}/><circle cx="150" cy="50" r="20" fill="${G}" ${P2}/>`;
+    s += `<circle cx="100" cy="125" r="82" fill="${G}" ${P}/>`;
+    s += `<path d="M28 96 Q40 80 52 92 M150 70 Q166 66 176 84 M24 150 Q36 162 30 176 M172 150 Q164 168 172 178" stroke="${GD}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    s += `<circle cx="100" cy="112" r="64" fill="#FFF4D6"/><circle cx="100" cy="112" r="56" fill="#E8343C" ${P2}/>`;
+    s += [[56, 120, -30], [144, 120, 30], [70, 150, -15], [130, 150, 15], [100, 160, 0]].map(([x, y, r]) => `<path d="M${x} ${y - 5} Q${x + 4} ${y} ${x} ${y + 5} Q${x - 4} ${y} ${x} ${y - 5}Z" fill="#1E1418" transform="rotate(${r} ${x} ${y})"/>`).join('');
+    s += `<ellipse cx="100" cy="124" rx="31" ry="25" fill="#FFF4D6" ${P2}/>`;
+    s += eyes(o.face, 86, 72, 128, false);
+    s += `<ellipse cx="100" cy="106" rx="13" ry="10" fill="${G}" ${P2}/>`;
+    s += mouth(100, 124, '#C21E2A', true);
+    return rig('xigua', '0 0 200 230', [
+      ['leg leg-l', `<rect x="62" y="182" width="30" height="40" rx="14" fill="${G}" ${P2}/>`, '38% 82%'],
+      ['leg leg-r', `<rect x="108" y="182" width="30" height="40" rx="14" fill="${G}" ${P2}/>`, '62% 82%'],
+      ['arm arm-l', limb(30, 150, 35), '24% 58%'],
+      ['arm arm-r', limb(170, 150, -35), '76% 58%'],
+      ['body squish', s, '50% 95%'],
+    ], faceCls(o.face));
+  }
+
+  // ---------- 鵝鵝（大白鵝） ----------
+  function goose(o = {}) {
+    const W = '#FFFFFF', fur = `stroke="#E3E3EA" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round" ${P}`;
+    const O = '#F2A33A';
+    const leg = x => `<rect x="${x - 4}" y="186" width="8" height="34" rx="4" fill="${O}" ${P2}/><path d="M${x - 16} 232 L${x} 214 L${x + 16} 232 Q${x} 238 ${x - 16} 232Z" fill="${O}" ${P2}/>`;
+    const wing = (cx, r) => `<path d="M${cx} 120 Q${cx + (r < 0 ? -34 : 34)} 150 ${cx + (r < 0 ? -26 : 26)} 196 Q${cx} 186 ${cx - (r < 0 ? -6 : 6)} 150Z" fill="${W}" ${fur}/>`;
+    const body = `<ellipse cx="100" cy="162" rx="56" ry="50" fill="${W}" ${fur}/><path d="M148 150 L172 132 L162 160Z" fill="${W}" ${fur}/>`;
+    let head = `<circle cx="100" cy="72" r="40" fill="${W}" ${fur}/>`;
+    head += eyes(o.face, 66, 84, 116, false);
+    head += `<ellipse cx="80" cy="78" rx="7" ry="4.5" fill="#FFB3C1" opacity=".6"/><ellipse cx="120" cy="78" rx="7" ry="4.5" fill="#FFB3C1" opacity=".6"/>`;
+    head += `<g class="m-smile"><path d="M82 76 Q100 70 118 76 Q112 96 100 98 Q88 96 82 76Z" fill="${O}" ${P2}/><path d="M88 84 Q100 88 112 84" stroke="#B86A10" stroke-width="2" fill="none"/></g>`;
+    head += `<g class="m-joy m-o"><path d="M82 74 Q100 68 118 74 Q112 84 100 85 Q88 84 82 74Z" fill="${O}" ${P2}/><path d="M86 90 Q100 88 114 90 Q108 102 100 102 Q92 102 86 90Z" fill="${O}" ${P2}/><path d="M90 86 Q100 92 110 86" fill="#C2405A"/></g>`;
+    return rig('goose', '0 0 200 240', [
+      ['leg leg-l', leg(84), '42% 78%'],
+      ['leg leg-r', leg(116), '58% 78%'],
+      ['body squish', body, '50% 95%'],
+      ['arm arm-l', wing(58, -1), '29% 50%'],
+      ['arm arm-r', wing(142, 1), '71% 50%'],
+      ['head', head, '50% 62%'],
+    ], faceCls(o.face));
+  }
+
+  // ---------- 企鵝寶寶 ----------
+  function penguin(o = {}) {
+    const GR = '#A9ADB8', PK = '#F6D3D3';
+    const fid = uid('sc');
+    const foot = (x, pat) => `<rect x="${x - 8}" y="196" width="16" height="22" rx="7" fill="${PK}" ${P2}/><ellipse cx="${x}" cy="222" rx="17" ry="10" fill="${pat ? `url(#${fid})` : PK}" ${P2}/>`;
+    const flip = (sd) => `<path d="M${100 + sd * 34} 132 Q${100 + sd * 84} 150 ${100 + sd * 82} 190 Q${100 + sd * 62} 186 ${100 + sd * 40} 160Z" fill="${GR}" ${P2}/><path d="M${100 + sd * 46} 146 Q${100 + sd * 74} 158 ${100 + sd * 74} 182 Q${100 + sd * 60} 176 ${100 + sd * 46} 160Z" fill="${PK}"/>`;
+    const body = `<defs><pattern id="${fid}" width="10" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#FFF"/><path d="M0 8 A5 5 0 0 1 10 8" fill="#F07A6A"/><path d="M2 8 A3 3 0 0 1 8 8" fill="#FFF"/></pattern></defs><ellipse cx="100" cy="168" rx="48" ry="52" fill="${GR}" ${P}/><ellipse cx="100" cy="176" rx="30" ry="34" fill="#C2C5CE" opacity=".6"/>`;
+    let head = `<circle cx="100" cy="82" r="56" fill="${GR}" ${P}/>`;
+    head += `<path d="M100 120 Q66 124 54 98 Q48 70 74 64 Q92 62 100 76 Q108 62 126 64 Q152 70 146 98 Q134 124 100 120Z" fill="${PK}" ${P2}/>`;
+    // 彎彎的眼睛＋睫毛（照片上的樣子）
+    const lash = (x, sd) => `<path d="M${x - 9} 92 Q${x} 100 ${x + 9} 92" stroke="#5A5A66" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${x + sd * 9} 92 l${sd * 4} -4 M${x + sd * 6} 96 l${sd * 4} -1 M${x + sd * 8} 89 l${sd * 2} -5" stroke="#5A5A66" stroke-width="2" stroke-linecap="round"/>`;
+    head += `<g class="e-open">${lash(78, -1)}${lash(122, 1)}</g><g class="e-joy"><path d="M69 96 Q78 86 87 96 M113 96 Q122 86 131 96" stroke="#5A5A66" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="e-sleep"><path d="M70 94 Q78 98 86 94 M114 94 Q122 98 130 94" stroke="#5A5A66" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+    head += `<path d="M78 70 q6 -4 12 -2 M110 68 q6 -2 12 2" stroke="#5A5A66" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    head += `<ellipse cx="66" cy="106" rx="8" ry="5" fill="#F2A0B0" opacity=".7"/><ellipse cx="134" cy="106" rx="8" ry="5" fill="#F2A0B0" opacity=".7"/>`;
+    head += `<ellipse cx="100" cy="100" rx="15" ry="13" fill="#A86A3A" ${P2}/>`;
+    head += `<g class="m-joy"><ellipse cx="100" cy="117" rx="6" ry="4" fill="#C2405A"/></g><g class="m-o"><circle cx="100" cy="117" r="3.5" fill="#C2405A"/></g>`;
+    head += `<g transform="translate(70 34) rotate(-15)"><path d="M0 0 L-14 -9 Q-18 0 -14 9Z M0 0 L14 -9 Q18 0 14 9Z" fill="#C96A8A" ${P2}/><circle r="4.5" fill="#B0507A"/></g>`;
+    const scarf = `<path d="M66 128 Q100 142 134 128 L136 140 Q100 154 64 140Z" fill="#FFFBF2" ${P2}/>${[76, 90, 104, 118, 130].map((x, i) => `<path d="M${x} ${136 + (i % 2) * 3} l3 -2" stroke="#C9A44A" stroke-width="2"/>`).join('')}<circle cx="132" cy="140" r="11" fill="#FFFBF2" ${P2}/><path d="M126 150 Q134 164 140 156 Q136 148 132 146Z" fill="#FFFBF2" ${P2}/>`;
+    return rig('penguin', '0 0 200 240', [
+      ['leg leg-l', foot(80, true), '40% 82%'],
+      ['leg leg-r', foot(120, false), '60% 82%'],
+      ['arm arm-l', flip(-1), '33% 55%'],
+      ['arm arm-r', flip(1), '67% 55%'],
+      ['body squish', body, '50% 95%'],
+      ['head', head + scarf, '50% 58%'],
+    ], faceCls(o.face));
+  }
+
+  // ---------- 鯊鯊 ----------
+  function shark(o = {}) {
+    const B = '#4A7FAA', BD = '#36628A';
+    const fin = (cx, r) => `<ellipse cx="${cx}" cy="150" rx="13" ry="30" transform="rotate(${r} ${cx} 150)" fill="${B}" ${P2}/>`;
+    const tail = sd => `<path d="M${100 + sd * 8} 196 Q${100 + sd * 30} 214 ${100 + sd * 44} 232 Q${100 + sd * 20} 234 ${100 + sd * 2} 214Z" fill="${B}" ${P2}/>`;
+    let s = `<path d="M100 20 Q116 34 120 58 L82 58 Q88 34 100 20Z" fill="${B}" ${P2}/>`;
+    s += `<ellipse cx="100" cy="124" rx="66" ry="86" fill="${B}" ${P}/>`;
+    s += `<path d="M42 132 Q100 118 158 132 Q156 196 100 206 Q44 196 42 132Z" fill="#FFFFFF" ${P2}/>`;
+    s += `<path d="M48 104 l6 12 M56 102 l6 12 M64 100 l6 12 M152 104 l-6 12 M144 102 l-6 12 M136 100 l-6 12" stroke="${BD}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+    const eye = x => `<circle cx="${x}" cy="88" r="10" fill="#8B4A1E"/><circle cx="${x}" cy="89" r="6.5" fill="#1E1418"/><circle cx="${x + 2.5}" cy="85" r="2.6" fill="#fff"/>`;
+    s += `<g class="e-open">${eye(70)}${eye(130)}</g><g class="e-joy"><path d="M60 92 Q70 80 80 92 M120 92 Q130 80 140 92" stroke="#1E1418" stroke-width="3.5" fill="none" stroke-linecap="round"/></g><g class="e-sleep"><path d="M60 88 Q70 94 80 88 M120 88 Q130 94 140 88" stroke="#1E1418" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`;
+    s += `<ellipse cx="56" cy="112" rx="8" ry="5" fill="#FF9EB0" opacity=".55"/><ellipse cx="144" cy="112" rx="8" ry="5" fill="#FF9EB0" opacity=".55"/>`;
+    const teeth = (y1, n) => range0(n).map(i => `<path d="M${72 + i * (56 / (n - 1)) - 4} ${y1} l4 6 l4 -6Z" fill="#fff"/>`).join('');
+    s += `<g class="m-smile"><path d="M70 120 Q100 138 130 120 Q100 130 70 120Z" fill="#F0A89A" stroke="#1E1418" stroke-width="2"/>${teeth(121, 6)}</g>`;
+    s += `<g class="m-joy"><path d="M66 118 Q100 156 134 118 Q100 128 66 118Z" fill="#E8707A" stroke="#1E1418" stroke-width="2"/>${teeth(120, 7)}</g>`;
+    s += `<g class="m-o"><ellipse cx="100" cy="126" rx="8" ry="9" fill="#E8707A" stroke="#1E1418" stroke-width="2"/></g>`;
+    return rig('shark', '0 0 200 240', [
+      ['leg leg-l', tail(-1), '45% 82%'],
+      ['leg leg-r', tail(1), '55% 82%'],
+      ['arm arm-l', fin(36, 40), '24% 58%'],
+      ['arm arm-r', fin(164, -40), '76% 58%'],
+      ['body squish', s, '50% 95%'],
+    ], faceCls(o.face));
+  }
+  const range0 = n => Array.from({ length: n }, (_, i) => i);
+
   // ---------- 小寶寶 ----------
   function baby(o = {}) {
     const c = o.color || '#FFD6E5';
@@ -340,8 +438,9 @@ const Art = (() => {
   const byId = {
     leyan: (o) => leyan(o), cloud: (o) => cloud(o), owl: () => owl(), bunny: () => bunny(),
     pig: (o) => pig(o), zuizui: (o) => zuizui(o),
+    xigua: (o) => xigua(o), goose: (o) => goose(o), penguin: (o) => penguin(o), shark: (o) => shark(o),
   };
   function char(id, o) { return byId[id](o || {}); }
 
-  return { globalDefs, leyan, zuizui, pig, cloud, owl, bunny, baby, toilet, bed, basket, island, balloon, star, char };
+  return { globalDefs, xigua, goose, penguin, shark, leyan, zuizui, pig, cloud, owl, bunny, baby, toilet, bed, basket, island, balloon, star, char };
 })();

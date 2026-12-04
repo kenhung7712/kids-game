@@ -812,6 +812,13 @@ function screenRoom() {
     const a = actor(st, F.svg(), x, d, F.w, { cls: 'bob tappable', tag: `${F.name} Lv${clearsOf(levelOfFriend(f))}` });
     a.onclick = () => { emote(a, 'ex-joy ex-cheer', 1300); Sound.pop(); Voice.say(F.line, 'zh', { interrupt: true }); };
   });
+  // 還在等關卡的新朋友：灰灰的站在後面，點了會自我介紹
+  const soonSpots = [[15, .02], [38, -.03], [62, -.03], [85, .02]];
+  Object.keys(FRIENDS).filter(f => FRIENDS[f].soon).forEach((f, i) => {
+    const [x, d] = soonSpots[i % soonSpots.length], F = FRIENDS[f];
+    const a = actor(st, F.svg(), x, d, F.w * .9, { cls: 'bob tappable soon', tag: `${F.name}・等待中` });
+    a.onclick = () => { a.classList.remove('soon'); emote(a, 'ex-joy waving', 1500); Sound.pop(); Voice.say(F.line + '新關卡快要來囉！', 'zh', { interrupt: true }); setTimeout(() => a.classList.add('soon'), 1600); };
+  });
   const toys = Object.keys(ITEMS).filter(id => ITEMS[id].cat === 'toy' && owns(id));
   const tspots = [[10, .9], [90, .9], [8, .66], [92, .66], [40, .36], [60, .36], [6, .3], [94, .3], [40, .05], [60, .05]];
   toys.forEach((id, i) => {
